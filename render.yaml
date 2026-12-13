@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: liveceylon
+    runtime: node
+    plan: 0.5c-512mb
+    region: singapore
+    buildCommand: npm install --ignore-scripts && npm run check && npm test
+    startCommand: npm start
+    healthCheckPath: /health
+    numInstances: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SECURE_COOKIE
+        value: '1'
+      - key: DATA_DIR
+        value: /var/data/liveceylon
+    disk:
+      name: liveceylon-data
+      mountPath: /var/data/liveceylon
+      sizeGB: 1

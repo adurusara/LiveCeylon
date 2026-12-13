@@ -1,0 +1,44 @@
+/* One viewport-sized scene below the complete document, including its footer. */
+body.has-page-scene{isolation:isolate}
+body.has-page-scene>.edition-scene{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html body.has-page-scene::before,html body.has-page-scene::after{display:none}
+html body.has-page-scene[data-edition] .edition-frame{background:transparent;overflow:clip}
+html body.has-page-scene[data-theme]:not([data-theme=network]) :is(.layout,.content,.detail){background:transparent}
+html body.has-page-scene[data-theme]:not([data-theme=network]) .full-footer .edition-footer-banner{background-color:transparent;background-blend-mode:soft-light}
+body.has-page-scene[data-edition] .edition-hero{
+ background:transparent;min-height:clamp(320px,48vh,560px);
+}
+body.has-page-scene[data-edition] .edition-hero .edition-art{
+ mask-image:linear-gradient(90deg,#000 12%,#000b 46%,transparent 84%)
+}
+body.has-page-scene[data-theme=network] .discover-stats~.toolbar{background:#f4faffb3}
+
+/* ================= Living backdrop =================
+   .edition-scene is built by edition-scenes.js from the photographs on the page.
+   Layers, bottom to top: blurred photograph (two, cross-fading) · readability veil · category effect. */
+body.has-page-scene>.edition-scene{overflow:hidden;contain:strict}
+.scn-photos{position:absolute;inset:-7% -7%;will-change:transform}
+.scn-photo{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity 1.3s ease;
+ image-rendering:auto;will-change:opacity,transform;--scn-photo-o:.86}
+.scn-photo.on{opacity:calc(var(--scn-photo-o) * var(--scn-k,1))}
+.scn-photo:nth-child(1){animation:scn-drift-a 64s ease-in-out infinite alternate}
+.scn-photo:nth-child(2){animation:scn-drift-b 79s ease-in-out infinite alternate}
+@keyframes scn-drift-a{from{transform:translate3d(-1.8%,-1.2%,0) scale(1.04)}to{transform:translate3d(2%,1.4%,0) scale(1.18)}}
+@keyframes scn-drift-b{from{transform:translate3d(1.6%,1%,0) scale(1.15)}to{transform:translate3d(-2%,-1.6%,0) scale(1.04)}}
+.scn-veil{position:absolute;inset:0;pointer-events:none;
+ background:
+  radial-gradient(125% 95% at 50% 36%,transparent 0,color-mix(in srgb,var(--sm-bg) 30%,transparent) 52%,color-mix(in srgb,var(--sm-bg) 74%,transparent) 100%),
+  linear-gradient(180deg,color-mix(in srgb,var(--sm-bg) 46%,transparent),transparent 20%,transparent 62%,color-mix(in srgb,var(--sm-bg) 58%,transparent))}
+.scn-fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.scn-photo:not(.on){animation-play-state:paused}
+.scn-still .scn-photo,.scn-still .scn-photos{animation:none;transition-duration:.25s}
+
+/* Light network pages: the photograph is only a tint, never a dark wash. */
+body[data-theme=network]>.edition-scene .scn-photo{--scn-photo-o:.8}
+body[data-theme=network]>.edition-scene .scn-veil{
+ background:linear-gradient(180deg,color-mix(in srgb,var(--sm-bg) 70%,transparent),color-mix(in srgb,var(--sm-bg) 40%,transparent) 40%,color-mix(in srgb,var(--sm-bg) 66%,transparent))}
+
+/* styles.css blurs everything behind .detail (the whole page column). That was free while the scene was
+   static; with a live backdrop it re-blurs the full viewport every frame and smears the effects. */
+body.has-page-scene :is(.paper-panel,.detail,.calendar-panel){-webkit-backdrop-filter:none;backdrop-filter:none}
+@media print,(forced-colors:active){.edition-scene{display:none!important}}

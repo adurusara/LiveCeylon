@@ -1,0 +1,20 @@
+/* Slow, category-tinted light stays behind content and never captures input. */
+html body{isolation:isolate;--ambient-a:#4a8cae;--ambient-b:#688ba0;animation:none}
+body[data-edition=science]{--ambient-a:#4caa98;--ambient-b:#80a565}
+body[data-edition=technology]{--ambient-a:#6495e1;--ambient-b:#607eac}
+body[data-edition=media]{--ambient-a:#b87c45;--ambient-b:#ba9774}
+body[data-edition=arts]{--ambient-a:#b77182;--ambient-b:#bd926c}
+body[data-edition=community]{--ambient-a:#6c9c67;--ambient-b:#9caa75}
+body[data-edition=entertainment]{--ambient-a:#957cc9;--ambient-b:#627cc1}
+html body::before,html body[data-edition]::before{content:"";display:block;position:fixed;inset:-9%;z-index:-1;pointer-events:none;opacity:.25;filter:none;background:radial-gradient(ellipse at 9% 24%,var(--ambient-a),transparent 34%),radial-gradient(ellipse at 90% 66%,var(--ambient-b),transparent 40%);animation:none}
+@media(prefers-reduced-motion:no-preference){
+ html body::before,html body[data-edition]::before{animation:shri-light-drift 18s ease-in-out infinite alternate}
+ @keyframes shri-light-drift{from{transform:translate3d(-3%,1%,0)}to{transform:translate3d(4%,-4%,0)}}
+ .edition-art::before{content:"";position:absolute;inset:-8%;z-index:1;pointer-events:none;background:radial-gradient(circle at 21% 31%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 72% 58%,#fffc 0 1px,transparent 2.5px),radial-gradient(circle at 53% 73%,#fffa 0 1px,transparent 2px);background-size:180px 140px;opacity:.48;animation:shri-motes 14s ease-in-out infinite alternate}
+ @keyframes shri-motes{from{transform:translate(-5px,7px);opacity:.3}to{transform:translate(9px,-9px);opacity:.55}}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :is(.sm-tile,.sm-news-card,.catalog-event-card,.competition-catalog-card){position:relative;transition:transform .18s ease-out,box-shadow .18s ease-out}
+ :is(.sm-tile,.sm-news-card,.catalog-event-card,.competition-catalog-card).pointer-lit{transform:perspective(1000px) translateY(-2px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));box-shadow:0 8px 22px #192e481a}
+ .pointer-lit::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:radial-gradient(170px circle at var(--spot-x) var(--spot-y),rgba(255,255,255,.22),transparent)}
+}
