@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1" name="viewport"><meta content="LiveCeylon — Sri Lanka’s events, competitions and creative showcase." name="description"><title>Aspire · LiveCeylon</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&amp;display=swap" rel="stylesheet"><link href="../assets/css/styles.css" rel="stylesheet"><link rel="stylesheet" href="../assets/css/motion.css"><link rel="stylesheet" href="../assets/css/fx.css"><link rel="stylesheet" href="../assets/css/live.css">
+<link rel="stylesheet" href="../assets/css/theme.css"><link rel="stylesheet" href="../assets/css/edition-scenes.css">
+<link rel="stylesheet" href="../assets/css/minimal.css"><link rel="stylesheet" href="../assets/css/brand.css"></head><body>
+<div class="topbar"><div>LiveCeylon / SRI LANKA OPPORTUNITY NETWORK</div><div style="font-size:10px;letter-spacing:.04em;color:#e8edf1">SRI LANKA · EVENTS AND OPPORTUNITIES</div></div>
+<header class="site-header">
+<div class="header-inner">
+<div class="brandline">
+<a class="brand" href="#" onclick="go('discover');return false;">
+<img class="lc-logo" src="../assets/images/liveceylon-logo.webp" width="2048" height="682" alt="LiveCeylon"/>
+<span class="brand-text"><span class="brand-tag">Discover · Explore · Aspire</span></span>
+</a>
+</div>
+<nav aria-label="Main navigation" class="mainnav">
+<button data-page="discover">Discover</button>
+<button data-page="categories">Categories</button>
+<button data-page="events">Event Catalog</button>
+<button data-page="competitions">Opportunities</button>
+<button data-page="calendar">Calendar</button>
+<button data-page="newswire">News and Articles</button>
+<button class="active" data-page="aspire">Aspire</button>
+<button data-page="about">About Us</button>
+
+</nav>
+</div>
+</header>
+<div class="layout"><main class="content">
+<section class="panel active" id="aspire"><div class="aspire-page">
+<div class="aspire-hero"><div class="aspire-hero-orb aspire-orb-one"></div><div class="aspire-hero-orb aspire-orb-two"></div><div class="aspire-hero-copy"><div class="aspire-kicker">ASPIRE · CREATIVE COMMUNITY</div><h1>Make something.<br><span>Put it into the world.</span></h1><p data-copy="text1">Creative work and skills from young people across Sri Lanka. Browse creative work and explore the abilities young people can offer.</p><div class="aspire-hero-actions"><button class="aspire-button aspire-button-light" onclick="document.getElementById('aspireGallery').scrollIntoView({behavior:'smooth',block:'start'})" type="button">Explore creations ↓</button><span>Explore · Appreciate · Inspire</span></div></div><div class="aspire-hero-art"><div class="aspire-art-shape shape-sun"></div><div class="aspire-art-shape shape-blue"></div><div class="aspire-art-shape shape-pink"></div><div class="aspire-art-sticker">MAKE<br>GOOD<br>THINGS ✦</div></div></div>
+<div class="aspire-intro-row"><div><div class="aspire-kicker">THE COMMUNITY GALLERY</div><h2 data-copy="text2">Ideas look better when they’re shared.</h2><p data-copy="text3">Browse published work from creators and find a new perspective.</p></div></div>
+<div class="aspire-controls"><div aria-label="Filter creations" class="aspire-filter-list" role="group"><button class="aspire-filter active" data-aspire-filter="All" onclick="filterAspire('All',this)">Everything</button><button class="aspire-filter" data-aspire-filter="Art &amp; Design" onclick="filterAspire('Art &amp; Design',this)">Art &amp; Design</button><button class="aspire-filter" data-aspire-filter="Photography" onclick="filterAspire('Photography',this)">Photography</button><button class="aspire-filter" data-aspire-filter="Writing &amp; Poetry" onclick="filterAspire('Writing &amp; Poetry',this)">Writing &amp; Poetry</button><button class="aspire-filter" data-aspire-filter="Ideas &amp; Projects" onclick="filterAspire('Ideas &amp; Projects',this)">Ideas &amp; Projects</button></div><span class="aspire-count" id="aspireCount">Featured creations</span></div>
+<div aria-live="polite" class="aspire-gallery" id="aspireGallery"></div>
+<section class="static-submission-notice" id="aspireShareForm" style="padding:28px;border:1px solid rgba(80,90,110,.18);border-radius:22px;background:linear-gradient(135deg,rgba(116,87,255,.08),rgba(255,117,166,.08));margin:24px 0;"><div class="aspire-kicker">ASPIRE · SHOWCASE</div><h2 data-copy="text6">Discover and appreciate creative work.</h2><p data-copy="text7">View published work and follow the creator’s links.</p></section>
+<section class="aspire-talent-services" id="aspireTalentServices"><div class="talent-page">
+<div class="talent-hero"><div class="talent-hero-copy"><div class="talent-kicker">YOUTH SKILLS &amp; SERVICES</div><h1>Your skills deserve<br><span>to be seen.</span></h1><p data-copy="text8">Explore the skills young people can offer — from creative work and tutoring to hosting and digital services.</p><div class="talent-hero-actions"><button class="talent-button talent-button-light" onclick="document.getElementById('talentGallery').scrollIntoView({behavior:'smooth',block:'start'})" type="button">Explore skills ↓</button><span>Show your skills · Find opportunities · Grow</span></div></div><div class="talent-hero-art"><div class="talent-orb talent-orb-a"></div><div class="talent-orb talent-orb-b"></div><div class="talent-orb talent-orb-c"></div><div class="talent-sticker">YOUR<br>SKILL.<br>YOUR STORY. ✦</div></div></div>
+<div class="talent-intro"><div><div class="talent-kicker">MEET THE COMMUNITY</div><h2 data-copy="text9">What can you bring to the table?</h2><p data-copy="text10">Discover young creators and skilled people who are ready to share their work or offer a service.</p></div></div>
+<div aria-label="Filter talent cards" class="talent-filters" role="group"><button class="talent-filter active" data-talent-filter="All" onclick="filterTalent('All',this)">Everyone</button><button class="talent-filter" data-talent-filter="Creative &amp; Design" onclick="filterTalent('Creative &amp; Design',this)">Creative &amp; Design</button><button class="talent-filter" data-talent-filter="Hosting &amp; Announcing" onclick="filterTalent('Hosting &amp; Announcing',this)">Hosting &amp; Announcing</button><button class="talent-filter" data-talent-filter="Tutoring &amp; Education" onclick="filterTalent('Tutoring &amp; Education',this)">Tutoring &amp; Education</button><button class="talent-filter" data-talent-filter="Digital &amp; Tech" onclick="filterTalent('Digital &amp; Tech',this)">Digital &amp; Tech</button><button class="talent-filter" data-talent-filter="Other Skills" onclick="filterTalent('Other Skills',this)">Other Skills</button><span class="talent-count" id="talentCount">Featured talent</span></div>
+<div aria-live="polite" class="talent-gallery" id="talentGallery"></div>
+<section class="static-submission-notice" id="talentProfileForm" style="padding:28px;border:1px solid rgba(80,90,110,.18);border-radius:22px;background:linear-gradient(135deg,rgba(116,87,255,.08),rgba(255,117,166,.08));margin:24px 0;"><div class="talent-kicker">YOUTH SKILLS &amp; SERVICES</div><h2 data-copy="text11">Explore skills and talent.</h2><p data-copy="text12">Open a profile to find its public contact details.</p></section>
+</div></section>
+
+</div></section>
+</main></div>
+<footer class="footer"><div>LiveCeylon · Sri Lanka</div><div>Events · Opportunities · Calendar · Creative Showcase</div></footer>
+<div class="proposal-detail-backdrop sponsor-brief-backdrop" id="sponsorBriefOverlay" onclick="if(event.target===this)closeSponsorBrief()"><article aria-labelledby="sponsorBriefTitle" aria-modal="true" class="proposal-detail-modal sponsor-brief-modal" role="dialog"><button aria-label="Close sponsorship brief" class="proposal-detail-close" onclick="closeSponsorBrief()">×</button><div class="eyebrow">LiveCeylon · SPONSORSHIP BRIEF</div><div id="sponsorBriefContent"></div></article></div><div class="toast" id="toast"></div>
+<div aria-labelledby="creatorDetailTitle" aria-modal="true" class="creator-detail-backdrop" id="creatorDetailBackdrop" onclick="if(event.target===this)closeCreatorDetail()" role="dialog"><article class="creator-detail-dialog"><button aria-label="Close creator details" class="creator-detail-close" onclick="closeCreatorDetail()" type="button">×</button><div class="creator-detail-media" id="creatorDetailMedia"></div><div class="creator-detail-content"><div class="aspire-kicker" id="creatorDetailEyebrow">ASPIRE · CREATOR PROFILE</div><h2 id="creatorDetailTitle"></h2><div class="creator-detail-subtitle" id="creatorDetailSubtitle"></div><div class="creator-detail-columns"><div><h3>About the creator</h3><p id="creatorDetailBio"></p><div id="creatorDetailWork"></div></div><aside class="creator-contact-panel"><h3>Contact &amp; links</h3><div id="creatorDetailContact"></div></aside></div><div class="creator-detail-actions" id="creatorDetailActions"></div></div></article></div>
+
+<div aria-labelledby="dayPopupTitle" aria-modal="true" class="day-popup-backdrop" id="dayPopupBackdrop" onclick="if(event.target===this)closeDayPopup()" role="dialog"><div class="day-popup"><div class="day-popup-head"><div><div class="day-popup-kicker">LiveCeylon · Day at a glance</div><h2 id="dayPopupTitle">Events for this date</h2><div class="day-popup-sub" id="dayPopupSub">Choose an event to explore its dedicated page.</div></div><button aria-label="Close date popup" class="day-popup-close" onclick="closeDayPopup()">×</button></div><div class="day-popup-content" id="dayPopupContent"></div></div></div>
+<script defer src="../assets/js/data.js"></script>
+<script defer src="../assets/js/app.js"></script>
+<script defer src="../assets/js/shri.js"></script>
+<script defer src="../assets/js/motion.js"></script><script defer src="../assets/js/identity.js"></script><script defer src="../assets/js/fx.js"></script><script defer src="../assets/js/live.js"></script>
+<script defer src="../assets/js/edition-scenes.js"></script><script defer src="../assets/js/discovery-ui.js"></script></body></html>

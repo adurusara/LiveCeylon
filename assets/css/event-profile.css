@@ -1,0 +1,18 @@
+.profile{width:min(1100px,92%);margin:2rem auto 5rem;overflow-wrap:anywhere;color:var(--sm-text)}
+.profile a{color:inherit;text-decoration:underline;text-underline-offset:.23em}
+.profile a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.profile-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:clamp(1rem,4vw,4rem);margin:1.5rem 0 2rem}
+.profile-hero h1,.profile>h1{font-size:clamp(2.25rem,5.6vw,5rem);line-height:1.04;margin:.6rem 0 1rem}
+.profile-hero>img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:4px}
+.profile-hero nav,.profile-nav{display:flex;flex-wrap:wrap;gap:.6rem 1.3rem}
+.profile-nav[hidden]{display:none}
+.profile-nav{border-block:1px solid var(--mn-line,currentColor);padding-block:1rem}
+.profile-section{padding:clamp(1.25rem,3vw,2.25rem) 0;border-bottom:1px solid var(--mn-line,currentColor);scroll-margin-top:6rem}
+.profile-section h2{font-size:clamp(1.5rem,3vw,2.25rem);margin:0 0 1rem}
+.profile-section p{max-width:76ch;line-height:1.65;white-space:pre-line}
+.profile-section dl,.profile-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.4rem;margin:1.5rem 0}
+.profile-section dt,.profile-hero small{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.profile-section dd{margin:.35rem 0 0;white-space:pre-line}
+.profile-section>a{display:inline-block;margin:.5rem 1.4rem .5rem 0}
+.profile-gallery figure{margin:0}.profile-gallery img{width:100%;aspect-ratio:1.5;object-fit:cover}
+@media(max-width:640px){.profile-hero{grid-template-columns:1fr}.profile-hero>img{max-height:220px}}

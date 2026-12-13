@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="LiveCeylon — Sri Lanka’s events, competitions and creative showcase." name="description"/><title>Discover · LiveCeylon</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&amp;display=swap" rel="stylesheet"/><link href="assets/css/styles.css" rel="stylesheet"/><link rel="stylesheet" href="assets/css/motion.css"/><link rel="stylesheet" href="assets/css/fx.css"/><link rel="stylesheet" href="assets/css/live.css"/>
+<link rel="stylesheet" href="assets/css/theme.css"><link rel="stylesheet" href="assets/css/edition-scenes.css">
+<link rel="stylesheet" href="assets/css/minimal.css"><link rel="stylesheet" href="assets/css/brand.css"></head><body>
+<div class="topbar"><div>LiveCeylon / SRI LANKA OPPORTUNITY NETWORK</div><div style="font-size:10px;letter-spacing:.04em;color:#e8edf1">SRI LANKA · EVENTS AND OPPORTUNITIES</div></div>
+<header class="site-header">
+<div class="header-inner">
+<div class="brandline">
+<a class="brand" href="#" onclick="go('discover');return false;">
+<img class="lc-logo" src="assets/images/liveceylon-logo.webp" width="2048" height="682" alt="LiveCeylon"/>
+<span class="brand-text"><span class="brand-tag">Discover · Explore · Aspire</span></span>
+</a>
+</div>
+<nav aria-label="Main navigation" class="mainnav">
+<button class="active" data-page="discover">Discover</button>
+<button data-page="categories">Categories</button>
+<button data-page="events">Event Catalog</button>
+<button data-page="competitions">Opportunities</button>
+<button data-page="calendar">Calendar</button>
+<button data-page="newswire">News and Articles</button>
+<button data-page="aspire">Aspire</button>
+<button data-page="about">About Us</button>
+
+</nav>
+</div>
+</header>
+<div class="layout"><main class="content">
+<section class="panel active" id="discover">
+<section aria-label="About LiveCeylon" class="discover-brand-hero">
+<div class="discover-brand-copy"><div class="discover-brand-kicker"><img class="lc-logo" src="assets/images/liveceylon-logo-dark-surface.webp" width="2048" height="682" alt="LiveCeylon"/></div><h1>Find what’s happening.<br/><span>Discover what’s possible.</span></h1><p data-copy="text1">Explore events, competitions, creative work and opportunities from student communities and institutions across Sri Lanka.</p><div class="discover-brand-actions"><button class="discover-hero-button" onclick="go('events')">Explore events <span>↗</span></button><button class="discover-hero-link" onclick="go('categories')">Browse categories</button><button class="discover-hero-link" onclick="go('competitions')">Browse opportunities</button></div></div>
+<img class="discover-hero-photo" src="assets/images/scene-media.webp" alt="" fetchpriority="high">
+</section>
+<section aria-label="Browse by category" class="sm-section"><div class="sm-sec-head"><h2 data-copy="text2">Browse by category</h2><a href="pages/categories.html">All categories →</a></div><div class="sm-tilegrid" id="smCategoryTiles"></div></section>
+<section aria-label="Featured events" class="discover-billboard">
+<div class="billboard-heading"><div><div class="billboard-kicker">WHAT'S HAPPENING · FEATURED EVENTS</div><h1 data-copy="text3">Events to put on your radar.</h1><p data-copy="text4">Open any event to explore its full page, photos and official links.</p></div><button class="billboard-all" onclick="go('events')">Explore all events <span>↗</span></button></div>
+<div class="billboard-grid" id="discoverEventBillboard"><div class="billboard-loading">Loading featured events…</div></div>
+<div class="billboard-footnote"><span class="billboard-live-dot"></span> Select any event billboard to open its full event page.</div>
+</section>
+<section aria-label="News and Articles" class="sm-section"><div class="sm-sec-head"><h2 data-copy="text5">News and Articles</h2><a href="pages/newswire.html">View all articles →</a></div><div class="sm-news-grid" id="smNewsPreview"></div></section>
+
+<div class="discover-intro"><div class="eyebrow">A national student network</div><h1 data-copy="text8">Everything worth doing, across six categories.</h1><p class="hero-copy" data-copy="text9">LiveCeylon brings events, competitions, articles and organizations together across science, technology, media, arts and culture, community and entertainment — giving organizers a professional digital home and young people a place to find what is next.</p></div>
+<div class="hero-stats discover-stats"></div>
+</section>
+</main></div>
+<footer class="footer"><div>LiveCeylon · Sri Lanka</div><div>Events · Opportunities · Calendar · Creative Showcase</div></footer>
+<div class="proposal-detail-backdrop sponsor-brief-backdrop" id="sponsorBriefOverlay" onclick="if(event.target===this)closeSponsorBrief()"><article aria-labelledby="sponsorBriefTitle" aria-modal="true" class="proposal-detail-modal sponsor-brief-modal" role="dialog"><button aria-label="Close sponsorship brief" class="proposal-detail-close" onclick="closeSponsorBrief()">×</button><div class="eyebrow">LiveCeylon · SPONSORSHIP BRIEF</div><div id="sponsorBriefContent"></div></article></div><div class="toast" id="toast"></div>
+<div aria-labelledby="creatorDetailTitle" aria-modal="true" class="creator-detail-backdrop" id="creatorDetailBackdrop" onclick="if(event.target===this)closeCreatorDetail()" role="dialog"><article class="creator-detail-dialog"><button aria-label="Close creator details" class="creator-detail-close" onclick="closeCreatorDetail()" type="button">×</button><div class="creator-detail-media" id="creatorDetailMedia"></div><div class="creator-detail-content"><div class="aspire-kicker" id="creatorDetailEyebrow">ASPIRE · CREATOR PROFILE</div><h2 id="creatorDetailTitle"></h2><div class="creator-detail-subtitle" id="creatorDetailSubtitle"></div><div class="creator-detail-columns"><div><h3>About the creator</h3><p id="creatorDetailBio"></p><div id="creatorDetailWork"></div></div><aside class="creator-contact-panel"><h3>Contact &amp; links</h3><div id="creatorDetailContact"></div></aside></div><div class="creator-detail-actions" id="creatorDetailActions"></div></div></article></div>
+
+<div aria-labelledby="dayPopupTitle" aria-modal="true" class="day-popup-backdrop" id="dayPopupBackdrop" onclick="if(event.target===this)closeDayPopup()" role="dialog"><div class="day-popup"><div class="day-popup-head"><div><div class="day-popup-kicker">LiveCeylon · Day at a glance</div><h2 id="dayPopupTitle">Events for this date</h2><div class="day-popup-sub" id="dayPopupSub">Choose an event to explore its dedicated page.</div></div><button aria-label="Close date popup" class="day-popup-close" onclick="closeDayPopup()">×</button></div><div class="day-popup-content" id="dayPopupContent"></div></div></div>
+<script defer="" src="assets/js/data.js"></script>
+<script defer="" src="assets/js/app.js"></script>
+<script defer="" src="assets/js/shri.js"></script>
+<script defer src="assets/js/motion.js"></script><script defer src="assets/js/identity.js"></script><script defer src="assets/js/fx.js"></script><script defer src="assets/js/live.js"></script>
+<script defer src="assets/js/edition-scenes.js"></script><script defer src="assets/js/discovery-ui.js"></script></body></html>

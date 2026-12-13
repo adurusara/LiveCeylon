@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Memory Studio · LiveCeylon</title><link rel="stylesheet" href="/admin/memories.css"></head>
+<body>
+<header class="ms-top"><a class="ms-brand" href="/admin">LiveCeylon <span>/ Memory Studio</span></a><nav><a href="/admin">Publishing desk</a><a href="/" target="_blank" rel="noopener">View website ↗</a></nav></header>
+<main class="ms-main">
+  <section class="ms-heading"><div><div class="ms-kicker">EVENT KEEPSAKES · QR MEMORY WALLS</div><h1>Memory Studio</h1><p>Create a QR batch for every event print, share the digital copy and curate the notes guests leave behind.</p></div><div class="ms-heading-mark">✳</div></section>
+  <div class="ms-notice" id="notice" role="status"></div>
+  <section class="ms-login" id="loginGate" hidden><h2>Administrator sign-in required</h2><p>Sign in to the LiveCeylon publishing desk first, then reopen Memory Studio.</p><a class="ms-primary" href="/admin">Open publishing desk</a></section>
+  <div id="studio" hidden>
+    <section class="ms-stats" id="stats"></section>
+    <div class="ms-layout">
+      <section class="ms-panel ms-batch-form">
+        <div class="ms-panel-head"><div><div class="ms-kicker">01 · QR PRINT BATCH</div><h2 id="formTitle">Create a memory batch</h2></div><button class="ms-quiet" id="newBatch" type="button">＋ New batch</button></div>
+        <form id="batchForm">
+          <label>Event<select id="eventId" required><option value="">Choose a published event</option></select></label>
+          <label>Batch / print title<input id="batchTitle" maxlength="90" placeholder="e.g. Evening highlights · Limited print" required></label>
+          <label>Print image URL <span class="ms-hint">or upload the exact image customers receive</span><input id="batchImage" type="text" inputmode="url" placeholder="https://… or upload below"></label>
+          <label class="file-label">Upload print image<input id="imageFile" type="file" accept="image/*"><span>Images are resized and stored with the website.</span></label>
+          <label>Small caption on the memory page<input id="batchCaption" maxlength="180" placeholder="A keepsake from this day"></label>
+          <label class="ms-check"><input id="batchPublished" type="checkbox" checked><span>Publish QR page so customers can scan it</span></label>
+          <div class="ms-actions"><button class="ms-primary" id="saveBatch" type="submit">Save memory batch</button><button class="ms-danger" id="deleteBatch" type="button" hidden>Delete batch</button></div>
+        </form>
+        <p class="ms-footnote">Each batch receives its own QR code. Print the generated artwork with the QR in the footer; every customer in that print run can scan the same code to access the digital image and event memory wall.</p>
+      </section>
+      <section class="ms-panel ms-batch-list-panel">
+        <div class="ms-panel-head"><div><div class="ms-kicker">02 · YOUR BATCHES</div><h2>Memory batches</h2></div><span id="batchCount" class="ms-count">0</span></div>
+        <div id="batchList" class="ms-batch-list"><div class="ms-empty">No memory batches created yet.</div></div>
+      </section>
+    </div>
+    <section class="ms-panel ms-output" id="batchOutput" hidden>
+      <div class="ms-panel-head"><div><div class="ms-kicker">03 · CUSTOMER QR & PRINT FILE</div><h2>Batch preview</h2></div><span class="ms-live-pill" id="publishState">Unpublished</span></div>
+      <div class="ms-output-grid">
+        <figure class="ms-print-preview"><img id="previewImage" alt="Selected memory print"><figcaption id="previewCaption">Memory print preview</figcaption></figure>
+        <div class="ms-qr-column"><div class="ms-qr-paper"><div class="ms-qr-title">KEEP THIS MEMORY</div><div id="qrCode" class="ms-qr-code"><span>Preparing QR code…</span></div><div class="ms-qr-caption" id="qrCaption">Scan to open your digital print and leave a note.</div></div><p class="ms-url" id="qrUrl"></p><div class="ms-actions ms-output-actions"><button class="ms-secondary" id="copyLink" type="button">Copy memory link</button><button class="ms-secondary" id="downloadQr" type="button">Download QR PNG</button><button class="ms-primary" id="downloadPrint" type="button">Download 4 × 6 print with QR</button></div></div>
+      </div>
+    </section>
+    <section class="ms-panel ms-comments" id="commentsPanel" hidden>
+      <div class="ms-panel-head"><div><div class="ms-kicker">04 · COMMUNITY MEMORY WALL</div><h2>Review and arrange notes</h2><p class="ms-sub">Approve the notes you want to publish, then drag them into the order you want visitors to see.</p></div><span class="ms-count" id="commentCount">0 notes</span></div>
+      <div class="ms-comment-toolbar"><label>Showing notes for<select id="commentBatch"></select></label><span>Drag cards to arrange · changes save automatically</span></div>
+      <div id="commentList" class="ms-comment-list"><div class="ms-empty">Choose a batch to manage its notes.</div></div>
+    </section>
+  </div>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
+<script defer src="/admin/memories.js"></script>
+</body></html>

@@ -1,0 +1,66 @@
+{
+ "categories": [
+  {
+   "id": "science",
+   "title": "Science",
+   "kicker": "Discover & investigate",
+   "desc": "Olympiads, research symposia, field science and STEM learning.",
+   "color": "#d4ff3a",
+   "glyph": "⚛",
+   "position": 50,
+   "image": ""
+  },
+  {
+   "id": "technology",
+   "title": "Technology",
+   "kicker": "Build & code",
+   "desc": "Hackathons, robotics, digital skills and student tech festivals.",
+   "color": "#4fd1ff",
+   "glyph": "⌘",
+   "position": 50,
+   "image": ""
+  },
+  {
+   "id": "media",
+   "title": "Media",
+   "kicker": "Tell the story",
+   "desc": "Journalism, film, photography, podcasts and digital storytelling.",
+   "color": "#ffb347",
+   "glyph": "◉",
+   "position": 50,
+   "image": ""
+  },
+  {
+   "id": "arts",
+   "title": "Arts & Culture",
+   "kicker": "Create & celebrate",
+   "desc": "Visual arts, heritage, literature, dance, drama and cultural festivals.",
+   "color": "#ff5c7a",
+   "glyph": "✿",
+   "position": 50,
+   "image": ""
+  },
+  {
+   "id": "community",
+   "title": "Community",
+   "kicker": "Give & connect",
+   "desc": "Volunteering, clubs, service projects and local action.",
+   "color": "#4de39a",
+   "glyph": "❖",
+   "position": 50,
+   "image": ""
+  },
+  {
+   "id": "entertainment",
+   "title": "Entertainment",
+   "kicker": "Perform & enjoy",
+   "desc": "Concerts, talent shows, film nights, gaming and live performance.",
+   "color": "#b68cff",
+   "glyph": "★",
+   "position": 50,
+   "image": ""
+  }
+ ],
+ "news": [],
+ "organizations": []
+}

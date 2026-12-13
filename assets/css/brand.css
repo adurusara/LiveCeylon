@@ -1,0 +1,36 @@
+/* Master wordmark: original supplied artwork. */
+.lc-logo{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:2048 / 682;object-fit:contain;box-sizing:border-box;background:transparent;flex-shrink:0}
+.site-header .brand{min-width:0;gap:12px}
+.site-header .brand .lc-logo{width:clamp(155px,19vw,224px)}
+.site-header .brand .brand-tag{white-space:nowrap}
+.discover-brand-kicker .lc-logo{width:clamp(150px,18vw,200px)}
+.edition-bar .edition-network{display:flex;align-items:center;flex-shrink:0}
+.edition-bar .edition-network .lc-logo{width:clamp(105px,13vw,155px)}
+.memory-nav .wordmark .lc-logo{width:clamp(115px,16vw,175px)}
+.memory-nav .wordmark{min-width:0}
+.memory-nav .wordmark small{white-space:nowrap}
+.network-footer-surface .network-watermark.lc-logo{width:clamp(220px,40vw,520px);height:auto;max-width:100%;margin-top:clamp(18px,3vw,44px)}
+@media(max-width:720px){.site-header .brand .brand-tag{display:none}.memory-nav{gap:10px}.memory-nav .wordmark{gap:6px}.memory-nav .wordmark small{font-size:8px}.edition-bar .edition-network .lc-logo{width:clamp(90px,30vw,125px)}}
+@media(max-width:380px){.memory-nav .wordmark{flex-wrap:wrap;gap:2px}.memory-nav .nav-link{flex-shrink:0}.edition-bar .edition-network .lc-logo{width:90px}}
+
+/* Transparent logo on a dark surface; never reduce legibility by fading it. */
+.edition-header .lc-logo,.network-footer-surface .lc-logo{filter:brightness(0) invert(1) drop-shadow(0 1px 1px #071923) drop-shadow(0 0 2px #071923);opacity:1;}
+.lc-logo[data-logo-mode="original"]{filter:none!important;}
+.lc-logo[data-logo-mode="light"]{filter:brightness(0) invert(1)!important;}
+.lc-logo[data-logo-mode="dark"]{filter:brightness(0)!important;}
+.lc-logo[data-logo-mode="plate"]{filter:none!important;background:#fff!important;border-radius:6px;padding:4px 8px;}
+.about-services{margin-top:clamp(32px,6vw,80px);border-top:1px solid currentColor;padding-top:32px;scroll-margin-top:110px;}
+
+/* Keep the original green wordmark on light navigation surfaces. */
+.site-header .lc-logo:not([data-logo-mode]),.memory-nav .lc-logo:not([data-logo-mode]){filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);}
+/* Homepage dark-blue hero: use the approved white artwork with a transparent play arrow.
+   Explicit visual-editor modes still override this automatic default. */
+#discover .discover-brand-kicker .lc-logo:not([data-logo-mode]){filter:brightness(0) invert(1);opacity:1;}
+
+/* Built-in white artwork already has the approved play-arrow cutout; avoid filters/shadows
+   that reduce its clarity. Retain all existing modes for custom uploaded logos. */
+.lc-logo[src$="/liveceylon-logo-dark-surface.webp"]:not([data-logo-mode]){filter:none!important;}
+.lc-logo[src$="/liveceylon-logo-dark-surface.webp"][data-logo-mode="light"]{filter:none!important;}
+.lc-logo[src$="/liveceylon-logo.webp"][data-logo-mode="light"]{content:url('../images/liveceylon-logo-dark-surface.webp');filter:none!important;}
+.lc-logo[src$="/liveceylon-logo-dark-surface.webp"][data-logo-mode="original"],
+.lc-logo[src$="/liveceylon-logo-dark-surface.webp"][data-logo-mode="plate"]{content:url('../images/liveceylon-logo.webp');}

@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {handleCloud} from '../lib/cloud-core.mjs';
+import eventPage from '../lib/event-page.mjs';
+import fs from 'node:fs';
+const password='test-cloud-password-only';
+function storage(){let value=null,etag=0;const media=new Map();return {async load(){return value?{value:structuredClone(value),etag:String(etag)}:null},async save(v,expected){if((value?String(etag):undefined)!==expected)return false;value=structuredClone(v);etag++;return true},async putMedia(n,b){media.set(n,Uint8Array.from(b))},async getMedia(n){return media.get(n)||null},async eventPage(){return eventPage}}}
+const makeEvent=(title,category='science')=>({title,type:'Workshop',date:'2030-01-01',time:'10:00',organizer:'Test organizer',location:'Test venue',status:'Confirmed',description:'Test-only event',category,draft:false});
+test('Serverless API, durable order, layout, permissions, and media',async()=>{
+ const adapter=storage();let cookie='';const call=async(route,expected=200,body,auth=false)=>{const h={};if(auth)h.cookie=cookie;if(body!==undefined){h['content-type']='application/json';h.origin='https://live.example'}const r=await handleCloud(new Request('https://live.example'+route,{headers:h,method:body===undefined?'GET':'POST',body:body===undefined?undefined:JSON.stringify(body)}),adapter,{password,ip:'test'});assert.equal(r.status,expected,route+' '+await r.clone().text());return r};
+ const json=async(...args)=>(await call(...args)).json();
+ await call('/api/desk',401);await call('/api/layout',401,{rev:0,page:'science.html',layout:{}});await call('/api/login',401,{password:'wrong'});
+ cookie=(await call('/api/login',200,{password})).headers.get('set-cookie').split(';')[0];
+ const desk=await json('/api/desk',200,undefined,true);assert.equal(desk.content.categories.length,6);assert.ok(desk.content.pages.find(p=>p.id==='about').serviceText1);assert.ok(!desk.content.pages.find(p=>p.id==='services'));
+ let rev=desk.revision;const a=await json('/api/save',200,{group:'events',revision:rev,record:makeEvent('A')},true);rev=a.revision;const b=await json('/api/save',200,{group:'events',revision:rev,record:makeEvent('B')},true);rev=b.revision;
+ await call('/api/event-order',400,{revision:rev,category:'science',ids:[b.id,b.id]},true);await call('/api/event-order',200,{revision:rev,category:'science',ids:[b.id,a.id]},true);await call('/api/event-order',409,{revision:rev,category:'science',ids:[a.id,b.id]},true);
+ const publicData=await (await call('/assets/js/data.js')).text();assert.ok(publicData.includes('window.SHRI_EVENT_ORDER='+JSON.stringify({science:[b.id,a.id]})));await call('/pages/event-detail.html?id='+a.id);await call('/pages/event-detail.html?id=missing',404);
+ const layout=await json('/layout.json');const slice={items:{'logo':{logo:'plate',s:{opacity:'0.8'}},'event':{w:70,h:180,t:'Renamed'}},order:{'grid':[b.id,a.id]}};
+ await call('/api/layout',200,{rev:layout.rev,page:'science.html?tab=events',layout:slice},true);assert.deepEqual((await json('/layout.json')).pages['science.html?tab=events'],slice);await call('/api/layout',409,{rev:layout.rev,page:'science.html?tab=events',layout:slice},true);
+ const jpeg=Buffer.from([255,216,255,224,0,255,217]);const upload=await json('/api/upload',201,{image:jpeg.toString('base64')},true);assert.deepEqual(Buffer.from(await (await call(upload.url)).arrayBuffer()),jpeg);
+ const m=await json('/api/memory-admin',200,undefined,true);const batch=await json('/api/memory-batch-save',200,{revision:m.revision,batch:{eventId:a.id,title:'Cloud memory',image:upload.url,published:true}},true);await call('/api/public/memory-comment',201,{code:batch.code,name:'Visitor',message:'A memory',consent:true});assert.equal((await json('/api/public/memory?code='+batch.code)).comments.length,0);
+ const updated=await json('/api/memory-admin',200,undefined,true);await call('/api/memory-comment-review',200,{revision:updated.revision,id:updated.comments[0].id,status:'approved'},true);assert.equal((await json('/api/public/memory?code='+batch.code)).comments.length,1);
+ await call('/api/logout',200,{},true);await call('/api/session',401,undefined,true);
+});
+test('Concurrent initial writes cannot both succeed',async()=>{const a=storage();const login=()=>handleCloud(new Request('https://live.example/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password})}),a,{password});const results=await Promise.all([login(),login()]);assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);assert.equal(results.find(r=>r.status===409).headers.get('set-cookie'),null)});
