@@ -93,7 +93,7 @@ function wireShelves(host){
 function categoryPage(){
   const host=$('#smCategoryPage');if(!host)return;
   const id=edition||qs.get('c'),c=catOf(id);
-  if(c&&generic&&['science','technology','media','arts','community','entertainment'].includes(id)){location.replace(editionURL(id,qs.get('tab'))+(qs.get('edit')==='1'?(qs.get('tab')?'&':'?')+'edit=1':''));return}
+  if(c&&generic&&['science','technology','media','arts','community','entertainment'].includes(id)){const target=editionURL(id,qs.get('tab'));location.replace(target+(qs.get('edit')==='1'?(target.includes('?')?'&':'?')+'edit=1':''));return}
   if(!c){host.innerHTML='<div class="sm-empty"><h2>Choose a category</h2><div class="sm-tiles">'+tiles()+'</div></div>';return}
   const tabs=['overview','events','news','calendar','organizations'];
   const tab=tabs.includes(qs.get('tab'))?qs.get('tab'):'overview';
