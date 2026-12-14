@@ -152,6 +152,10 @@ function clean(group,input,existing){
   record[key]=val;
  }
  if(!(record.name||record.title))fail(400,'A title or name is required.');
+ if(group==='categories'){
+  if(record.title.length>90)fail(400,'Category name is too long.');
+  if(state.content.categories.some(c=>c.id!==existing?.id&&c.title.trim().toLowerCase()===record.title.toLowerCase()))fail(400,'A category with this name already exists.');
+ }
  if((group==='news'||(group==='events'&&(record.date||record.endDate||existing?.date!=='')))&&!/^\d{4}-\d\d-\d\d$/.test(record.date))fail(400,'Please enter a date.');
  if(['events','news','orgs','competitions'].includes(group)&&!state.content.categories.some(c=>c.id===(group==='events'?record.category:record.cat)))fail(400,'Choose a category.');
  if(group==='events' && record.endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(record.endDate) || record.endDate<record.date))fail(400,'End date must be on or after the start date.');
@@ -312,7 +316,7 @@ http.createServer(async(req,res)=>{
    const rows=state.content[group].slice(),i=rows.findIndex(r=>r.id===input.id);
    if(input.id&&i<0)fail(404,'Record missing.');
    if(route==='/api/delete'){if(fixed.has(group)||i<0)fail(400,'This record is required.');rows.splice(i,1)}
-   else{if(fixed.has(group)&&i<0)fail(400,'Choose an existing page.');const row=clean(group,input.record,rows[i]);if(i<0)rows.push(row);else rows[i]=row}
+   else{if(fixed.has(group)&&group!=='categories'&&i<0)fail(400,'Choose an existing page.');const row=clean(group,input.record,rows[i]);if(i<0)rows.push(row);else rows[i]=row}
    const content={...state.content,[group]:rows};
    if(group==='categories'&&i<0){
     const category=rows.at(-1);

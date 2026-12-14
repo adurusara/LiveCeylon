@@ -73,19 +73,19 @@ function edit(row={}){
  form.append(actions);
 }
 async function load(id){
- model=await api('desk');$('#login').hidden=true;$('#desk').hidden=false;$('#group').value=group;$('#create').hidden=fixed();
+ model=await api('desk');$('#login').hidden=true;$('#desk').hidden=false;$('#group').value=group;$('#create').hidden=fixed()&&group!=='categories';
  edit(model.content[group].find(r=>r.id===id)||model.content[group][0]||{});
 }
 Object.entries(groups).forEach(([k,v])=>$('#group').append(option(k,v)));
 listen($('#login'),'submit',async e=>{e.preventDefault();await api('login',{password:e.target.password.value});e.target.reset();await load();notice('')});
 listen($('#logout'),'click',async()=>{await api('logout',{});location.reload()});
-$('#group').onchange=()=>{group=$('#group').value;$('#query').value='';$('#create').hidden=fixed();edit(model.content[group][0]||{});notice('')};
+$('#group').onchange=()=>{group=$('#group').value;$('#query').value='';$('#create').hidden=fixed()&&group!=='categories';edit(model.content[group][0]||{});notice('')};
 document.querySelectorAll('[data-shortcut]').forEach(button=>button.onclick=()=>{
  group=button.dataset.shortcut;$('#group').value=group;$('#group').onchange();
  if(button.dataset.new)edit(group==='categories'?{color:'#36adc2',glyph:'✦',position:50}:{});
  $('#editor').scrollIntoView({block:'start',behavior:'smooth'});
 });
-$('#query').oninput=list;$('#create').onclick=()=>edit();
+$('#query').oninput=list;$('#create').onclick=()=>edit(group==='categories'?{color:'#36adc2',glyph:'✦',position:50}:{});
 listen($('#editor'),'submit',async e=>{
  e.preventDefault();const record={};
  for(const f of e.target.elements){if(!f.name)continue;let value=f.type==='checkbox'?f.checked:f.value;

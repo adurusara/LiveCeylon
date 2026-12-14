@@ -5,7 +5,8 @@ const qs=new URLSearchParams(location.search);
 const PAGEFILE=location.pathname.split('/').pop()||'index.html';
 const detail=['event.html','event-detail.html','news-item.html'].includes(PAGEFILE);
 const scope=detail&&qs.get('id')?'id='+qs.get('id'):qs.get('tab')&&qs.get('tab')!=='overview'?'tab='+qs.get('tab'):'';
-const PAGE=PAGEFILE+(scope?'?'+scope:'');
+const dynamicId=PAGEFILE==='category.html'&&window.SHRI?.categories.some(c=>c.id===qs.get('c'))?qs.get('c'):'';
+const PAGE=(dynamicId?dynamicId+'.html':PAGEFILE)+(scope?'?'+scope:'');
 const CARDS='.story-tile,.sm-tile,.sm-news-card,.catalog-event-card,.competition-catalog-card,.org-card,.edition-story,.edition-event,.edition-feature,.edition-lead-story,.billboard-tile,.talent-card,.aspire-card,.sponsor-event-card';
 const TEXTS='main h1,main h2,main h3,main h4,main p,main strong,main small,main time,header a,header button,header img,footer a,footer img,.edition-name,.brand-name,.site-signature span,[data-copy]';
 const BLOCKS=CARDS+','+TEXTS+',header,footer,main,main section,main article,main aside,main nav,main img,main .panel,main .detail,main div[data-layout-key],main .catalog-grid,main .event-poster,main .story-shelf header,main [class*="-card"],main [class*="-grid"],main [class*="-hero"],main .hero,main .gallery,.edition-art,.edition-intro,.edition-nav,.edition-feed,.edition-programme,.fx-marquee,.ticker-label,.press-front,.press-title,.press-reading,.press-rail,.press-more,.stat,.hero-stats,.sm-sec-head,.discover-intro,.footer,.footer-directory,.footer-about,.site-signature,.topbar,.sm-catstrip,.mainnav,.edition-header,.story-shelf,.story-track,.catalog-grid,.org-grid,.service-card,.about-services,.about-feature,.about-note,.sm-catstrip a,.edition-section-title,.sm-filter-row,.sm-empty';
@@ -32,7 +33,7 @@ function recOf(el){if(recs.has(el))return recs.get(el);let r=null;const S=window
   if(!r){const a=el.matches('a[href]')?el:el.querySelector('a[href]');
    if(a){const u=new URL(a.getAttribute('href'),location.href),id=u.searchParams.get('id');
     if(id&&/news-item/.test(u.pathname))r={group:'news',id};else if(id&&/event-detail/.test(u.pathname))r={group:'events',id};
-    else{const m=u.pathname.match(/\/(science|technology|media|arts|community|entertainment)\.html$/);if(m&&el.matches('.sm-tile'))r={group:'categories',id:m[1]}}}}
+    else{const m=u.pathname.match(/\/(science|technology|media|arts|community|entertainment)\.html$/);if(m&&el.matches('.sm-tile'))r={group:'categories',id:m[1]};else if(/\/category\.html$/.test(u.pathname)&&el.matches('.sm-tile')&&S.categories?.some(c=>c.id===u.searchParams.get('c')))r={group:'categories',id:u.searchParams.get('c')}}}}
   if(!r){const t=el.querySelector('h1,h2,h3,strong,.org-name')?.textContent.trim();
    if(t)for(const g of ['orgs','competitions','talent','aspire','sponsors','events','news','categories']){const x=(S[g]||[]).find(x=>(x.name||x.title)===t);if(x){r={group:g,id:x.id};break}}}}
  recs.set(el,r);return r}
@@ -145,7 +146,7 @@ async function openRecord(r){await ensureModel();const fresh=!r.id;
  form.onsubmit=async e=>{e.preventDefault();const patch={};for(const f of form.elements){if(!f.name)continue;patch[f.name]=LISTS.has(f.name)?f.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const parts=l.split('|').map(v=>v.trim());return f.name==='gallery'?{image:parts[0],caption:parts.slice(1).join(' | ')}:f.name==='packages'?parts:l}):f.type==='checkbox'?f.checked:f.value}
   save.disabled=true;try{await importLinkedImages(patch,row);if(fresh){
     const result=await api('save',{group:r.group,revision:model.revision,record:patch});
-    if(r.group==='categories'){location.assign('/pages/'+result.id+'.html');return}
+    if(r.group==='categories'){location.assign('/pages/'+window.SHRI.categoryPath(result.id)+'&edit=1');return}
    }else await saveRecord(r.group,r.id,patch);location.reload()}catch(err){toast(err.message,true)}finally{save.disabled=false}};
  d.append(form)}
 

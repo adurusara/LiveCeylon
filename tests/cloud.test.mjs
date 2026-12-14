@@ -47,3 +47,36 @@ test('EXPLORE can be edited, dated and removed without being re-added',async()=>
  await request('delete',{...base,revision:dated.revision});
  assert.deepEqual((await request('desk')).content.events,[]);
 });
+
+test('new category, footer and two-category membership use the same publishing state',async()=>{
+ const adapter=storage();let cookie='';
+ async function call(route,body,status=200,auth=true){
+  const res=await handleCloud(new Request('https://live.example'+route,{method:body?'POST':'GET',headers:{cookie:auth?cookie:'','content-type':'application/json',origin:'https://live.example'},body:body?JSON.stringify(body):undefined}),adapter,{password,ip:'category-test'});
+  assert.equal(res.status,status,route+' '+await res.clone().text());return res;
+ }
+ cookie=(await call('/api/login',{password})).headers.get('set-cookie').split(';')[0];
+ let desk=await (await call('/api/desk')).json();
+ const category={title:'Environment',color:'#228866',glyph:'E',position:50,kicker:'Explore nature',desc:'Environmental events'};
+ let result=await (await call('/api/save',{group:'categories',revision:desk.revision,record:category})).json();
+ const categoryId=result.id;
+ desk=await (await call('/api/desk')).json();
+ assert.ok(desk.content.categories.some(c=>c.id===categoryId));
+ assert.ok(desk.content.footers.some(c=>c.id===categoryId));
+ await call('/api/save',{group:'categories',revision:desk.revision,record:category},400);
+ await call('/api/delete',{group:'categories',revision:desk.revision,id:categoryId},400);
+ const event={...makeEvent('Cross-category research'),secondaryCategory:categoryId};
+ result=await (await call('/api/save',{group:'events',revision:desk.revision,record:event})).json();
+ const eventId=result.id;
+ let pub=await (await call('/assets/js/data.js',undefined,200,false)).text();
+ assert.ok(pub.includes(eventId));assert.ok(pub.includes(categoryId));
+ desk=await (await call('/api/desk')).json();
+ assert.equal(desk.content.events.filter(e=>e.id===eventId).length,1);
+ assert.equal(desk.content.events.find(e=>e.id===eventId).secondaryCategory,categoryId);
+ await call('/api/event-order',{category:categoryId,ids:[eventId],revision:desk.revision});
+ desk=await (await call('/api/desk')).json();
+ await call('/api/save',{group:'events',id:eventId,revision:desk.revision,record:{...event,secondaryCategory:'science'}},400);
+ await call('/api/save',{group:'events',id:eventId,revision:desk.revision,record:{...event,secondaryCategory:'missing'}},400);
+ await call('/api/save',{group:'events',id:eventId,revision:desk.revision,record:{...event,secondaryCategory:''}});
+ desk=await (await call('/api/desk')).json();
+ assert.equal(desk.content.events.find(e=>e.id===eventId).secondaryCategory,'');
+});

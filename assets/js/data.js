@@ -6,8 +6,16 @@ window.SHRI.art=function(catId){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c.color+'"/><stop offset="1" stop-color="#0d1b2a"/></linearGradient></defs><rect width="1200" height="700" fill="url(#g)"/><circle cx="1020" cy="120" r="260" fill="#fff" fill-opacity=".07"/><circle cx="160" cy="640" r="200" fill="#fff" fill-opacity=".06"/><text x="600" y="430" text-anchor="middle" font-size="300" fill="#fff" fill-opacity=".9" font-family="sans-serif">'+c.glyph+'</text></svg>';
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 };
+// Preserve existing category URLs; new categories use one database-driven page.
+window.SHRI.categoryPath=function(id,tab){
+ const known=['science','technology','media','arts','community','entertainment'].includes(id);
+ const q=new URLSearchParams();
+ if(!known)q.set('c',id);
+ if(tab&&tab!=='overview')q.set('tab',tab);
+ return (known?id+'.html':'category.html')+(q.size?'?'+q.toString():'');
+};
 window.SHRI.eventCategories=function(event){
- return [event.category,event.secondaryCategory].filter(Boolean).map(id=>window.SHRI.categories.find(c=>c.id===id)).filter(Boolean);
+ return [...new Set([event.category,event.secondaryCategory].filter(Boolean))].map(id=>window.SHRI.categories.find(c=>c.id===id)).filter(Boolean);
 };
 window.SHRI.calendarWeek = function(){
  const monday = window.SHRI.calendarSettings?.[0]?.weekStart === 'Monday';
