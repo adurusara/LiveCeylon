@@ -1,3 +1,4 @@
+import {addExplore} from './lib/explore-26.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +23,7 @@ const split=source.indexOf(';\n\n/* Generated artwork');
 const seed=JSON.parse(source.slice('window.SHRI='.length,split));
 let state=fs.existsSync(filename)?JSON.parse(fs.readFileSync(filename,'utf8')):{revision:0,content:seed};
 function normalizeState(state){
+ addExplore(state);
  state.content.calendarSettings??=structuredClone(seed.calendarSettings);
  state.content.footers??=structuredClone(seed.footers);
  state.layout??={rev:0,pages:{}};state.eventOrder??={};
@@ -149,7 +151,7 @@ function clean(group,input,existing){
   record[key]=val;
  }
  if(!(record.name||record.title))fail(400,'A title or name is required.');
- if(['news','events'].includes(group)&&!/^\d{4}-\d\d-\d\d$/.test(record.date))fail(400,'Please enter a date.');
+ if((group==='news'||(group==='events'&&(record.date||record.endDate||existing?.date!=='')))&&!/^\d{4}-\d\d-\d\d$/.test(record.date))fail(400,'Please enter a date.');
  if(['events','news','orgs','competitions'].includes(group)&&!state.content.categories.some(c=>c.id===(group==='events'?record.category:record.cat)))fail(400,'Choose a category.');
  if(group==='events' && record.endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(record.endDate) || record.endDate<record.date))fail(400,'End date must be on or after the start date.');
  if(group==='events'&&record.secondaryCategory){
@@ -159,9 +161,9 @@ function clean(group,input,existing){
  if(!fixed.has(group))record.draft=input.draft===true;
  return record;
 }
-function validImage(v){return typeof v==='string'&&/^(https?:\/\/[^\s'"<>]+|\/media\/[a-f0-9-]+\.jpg)$/i.test(v)}
+function validImage(v){return typeof v==='string'&&/^(https?:\/\/[^\s'"<>]+|\/assets\/images\/[\w-]+\.(?:jpg|webp)|\/media\/[a-f0-9-]+\.jpg)$/i.test(v)}
 function persist(next){fs.writeFileSync(filename+'.tmp',JSON.stringify(next));fs.renameSync(filename+'.tmp',filename);state=next}
-function commit(content){persist({revision:state.revision+1,content,layout:state.layout,eventOrder:state.eventOrder})}
+function commit(content){persist({...state,revision:state.revision+1,content})}
 /* Presentation overrides made on the live site: size, order, hidden blocks, text and a few safe style values. */
 const styleProps=new Set(['background','color','padding','borderRadius','textAlign','objectPosition','--fx-speed','opacity']);
 const plainKey=v=>typeof v==='string'&&v.length>0&&v.length<=220&&!/[<>]/.test(v)&&!['__proto__','constructor','prototype'].includes(v);

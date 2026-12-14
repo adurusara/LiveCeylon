@@ -16,3 +16,6 @@
 .profile-section>a{display:inline-block;margin:.5rem 1.4rem .5rem 0}
 .profile-gallery figure{margin:0}.profile-gallery img{width:100%;aspect-ratio:1.5;object-fit:cover}
 @media(max-width:640px){.profile-hero{grid-template-columns:1fr}.profile-hero>img{max-height:220px}}
+.profile-hero>img[src="/assets/images/explore-26.webp"],
+.profile-gallery img[src^="/assets/images/explor"]{aspect-ratio:4/5;object-fit:contain;max-height:520px}
+#app .profile-hero>img[src="/assets/images/explore-26.webp"]{height:auto!important;object-fit:contain!important;aspect-ratio:4/5!important}

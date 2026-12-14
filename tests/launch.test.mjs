@@ -26,13 +26,18 @@ test('Launch and publishing integration',async t=>{try{
   for(const route of ['/api/desk','/api/session','/api/memory-admin'])await req(route,401);
   const layout=await json('/layout.json');assert.deepEqual(layout,seed.layout);
   const publicSource=await (await req('/assets/js/data.js')).text();const publicContent=JSON.parse(publicSource.slice('window.SHRI='.length,publicSource.indexOf(';\n\n/* Generated artwork')));
-  for(const group of ['events','news','orgs','sponsors','talent','aspire','competitions'])assert.deepEqual(publicContent[group],[],group);
+  for(const group of ['news','orgs','sponsors','talent','aspire','competitions'])assert.deepEqual(publicContent[group],[],group);
+  assert.deepEqual(publicContent.events.map(e=>e.id),['explore-26']);
+  assert.equal(publicContent.events[0].category,'science');
+  assert.equal(publicContent.events[0].date,'');
+  await req('/pages/event-detail.html?id=explore-26');
+  for(const item of publicContent.events[0].gallery) await req(item.image);
   assert.equal(publicContent.categories.length,6);
   for(const id of ['visakha-kala-ulela-2026','skills-expo-2026','nsf-school-research-symposium-2026','sri-lanka-astronomy-olympiad-2026','aetherix-2026'])await req('/pages/event-detail.html?id='+id,404);
  });
  await t.test('login, draft visibility, publication, stale revision and upload',async()=>{
   await req('/api/login',401,{password:'wrong'});const r=await req('/api/login',200,{password:secret});cookie=r.headers.get('set-cookie').split(';')[0];assert.match(r.headers.get('set-cookie'),/HttpOnly.*SameSite=Strict/);
-  const desk=await json('/api/desk',200,undefined,true);revision=desk.revision;for(const group of ['events','news','orgs','sponsors','talent','aspire','competitions'])assert.deepEqual(desk.content[group],[],group);
+  const desk=await json('/api/desk',200,undefined,true);revision=desk.revision;assert.deepEqual(desk.content.events.map(e=>e.id),['explore-26']);for(const group of ['news','orgs','sponsors','talent','aspire','competitions'])assert.deepEqual(desk.content[group],[],group);
   const record={title:'Launch test event',type:'Workshop',date:'2030-01-01',time:'10:00',organizer:'Test organizer',location:'Test venue',status:'Confirmed',description:'Test-only event',category:'science',draft:true};
   let saved=await json('/api/save',200,{group:'events',revision,record},true);revision=saved.revision;recordId=saved.id;
   await req('/pages/event-detail.html?id='+recordId,404);

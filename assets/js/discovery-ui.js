@@ -8,7 +8,7 @@
  const upcoming=site.events.filter(e=>(e.endDate||e.date)>=today).sort((a,b)=>a.date.localeCompare(b.date));
  const ordered=shriUpcomingFirst(site.events);
  const featured=[...ordered.filter(e=>e.featured),...ordered.filter(e=>!e.featured)].slice(0,5);
- const date=e=>new Date(e.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ const date=e=>!e.date?'Date TBA':new Date(e.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
  const eventURL=e=>pages+'event-detail.html?id='+encodeURIComponent(e.id);
  const photo=e=>e.image||site.art(e.category);
  const selector=document.querySelector('#catalogRange'),range=new URLSearchParams(location.search).get('range');

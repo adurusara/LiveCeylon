@@ -26,7 +26,7 @@
   hero.className = 'profile-hero hero';
   const intro = node('div');
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Colombo'});
-  intro.append(node('small', [(event.endDate || event.date) < today ? 'Event archive' : 'Event listing', event.type].filter(Boolean).join(' · ')), node('h1', event.title));
+  intro.append(node('small', [!event.date ? 'Upcoming event' : (event.endDate || event.date) < today ? 'Event archive' : 'Event listing', event.type].filter(Boolean).join(' · ')), node('h1', event.title));
   const categoryNav = node('nav');
   categoryNav.setAttribute('aria-label','Event categories');
   for (const c of categories) categoryNav.append(link(c.title, encodeURIComponent(c.id)+'.html?tab=events'));
@@ -54,7 +54,7 @@
   }
   const overview = section('overview', 'Overview');
   if (event.description) overview.append(node('p',event.description));
-  const formatDate = value => new Date(value+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const formatDate = value => !value ? 'To be announced' : new Date(value+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const facts = node('dl');
   for (const [label,value] of [['Date',event.endDate && event.endDate !== event.date ? formatDate(event.date)+' – '+formatDate(event.endDate) : formatDate(event.date)],['Time',event.time],['Venue',event.location],['Organizer',event.organizer],['Listing source',event.status],['Who can attend',event.eligibility],['Contact',event.contact]]) {
     if (!value) continue;
@@ -65,13 +65,14 @@
   overview.append(facts);
   const web = value => /^https?:\/\/[^\s]+$/i.test(value || '');
   if (web(event.link)) overview.append(link('Organizer’s event page ↗',event.link));
-  if ((event.endDate || event.date) >= today && web(event.registrationUrl)) overview.append(link('Register with the organizer ↗',event.registrationUrl));
+  if ((!event.date || (event.endDate || event.date) >= today) && web(event.registrationUrl)) overview.append(link('Register with the organizer ↗',event.registrationUrl));
   function lines(text) { return (text || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean) }
   for (const [field,title] of [['programme','Programme'],['lineup','Performers & speakers'],['admission','Tickets & admission'],['entryNotes','Before you go'],['directions','Getting there'],['documents','Documents'],['editions','Previous editions'],['results','Results'],['sponsorship','Sponsorship']]) {
     const entries = lines(event[field]);
     const hasMap = field==='directions' && web(event.mapUrl);
     if (!entries.length && !hasMap) continue;
-    const box = section(field,title);
+    const heading = event.id === 'explore-26' ? ({programme:'Completed lectures',lineup:'Lecture panel'})[field] : null;
+    const box = section(field,heading || title);
     for (const entry of entries) {
       const [label,...rest] = entry.split('|');
       const detail = rest.join('|').trim();
@@ -89,7 +90,7 @@
     for (const item of event.gallery) {
       const figure = node('figure'), img = node('img');
       const url=typeof item==='string' ? item : item?.image || item?.url;
-      if(!web(url) && !/^\/media\/[a-f0-9-]+\.jpg$/.test(url || '')) continue;
+      if(!web(url) && !/^\/assets\/images\/[\w-]+\.(jpg|webp)$/.test(url) && !/^\/media\/[a-f0-9-]+\.jpg$/.test(url || '')) continue;
       img.src=url;img.loading='lazy';img.alt=item.caption || event.title+' photograph';
       const full = link('',url);full.append(img);figure.append(full);
       if(item.caption) figure.append(node('figcaption',item.caption));

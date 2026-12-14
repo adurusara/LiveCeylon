@@ -7,7 +7,7 @@ const inPages=/\/pages\//.test(location.pathname);
 const P=f=>(inPages?'':'pages/')+f;
 const $=s=>document.querySelector(s);
 const catOf=id=>S.categories.find(c=>c.id===id);
-const fmt=(d,o)=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',o||{day:'numeric',month:'short',year:'numeric'});
+const fmt=(d,o)=>!d?"Date TBA":new Date(d+'T12:00:00').toLocaleDateString('en-GB',o||{day:'numeric',month:'short',year:'numeric'});
 const chip=c=>`<span class="sm-chip" style="--c:${c.color}">${c.glyph} ${esc(c.title)}</span>`;
 const edition=document.body.dataset.edition;
 const editionURL=(id,tab)=>P(id+'.html')+(tab?'?tab='+encodeURIComponent(tab):'');
@@ -39,7 +39,7 @@ function discover(){
   const t=$('#smCategoryTiles');if(t)t.innerHTML=tiles();
   const n=$('#smNewsPreview');if(n)n.innerHTML=newsSorted(S.news).slice(0,4).map(newsCard).join('') || '<p>No articles have been published.</p>';
   const st=$('.discover-stats');
-  if(st){const up=S.events.filter(e=>(e.endDate||e.date)>=shriToday()).length;st.innerHTML=`<div class="stat"><strong>${S.categories.length}</strong><span>Categories</span></div><div class="stat"><strong>${S.events.length}</strong><span>Listed events (${up} upcoming)</span></div><div class="stat"><strong>${S.news.length}</strong><span>News and Articles</span></div><div class="stat"><strong>${S.orgs.length}</strong><span>Organizations</span></div>`}
+  if(st){const up=S.events.filter(e=>!e.date||(e.endDate||e.date)>=shriToday()).length;st.innerHTML=`<div class="stat"><strong>${S.categories.length}</strong><span>Categories</span></div><div class="stat"><strong>${S.events.length}</strong><span>Listed events (${up} upcoming)</span></div><div class="stat"><strong>${S.news.length}</strong><span>News and Articles</span></div><div class="stat"><strong>${S.orgs.length}</strong><span>Organizations</span></div>`}
 }
 
 /* ---------- Categories index ---------- */
@@ -104,7 +104,7 @@ function categoryPage(){
   const navigation=`<nav class="edition-nav" aria-label="${esc(c.title)} sections">${tabs.map(t=>`<a href="${editionURL(id,t==='overview'?'':t)}" ${t===tab?'aria-current="page"':''}>${t==='news'?'News and Articles':t[0].toUpperCase()+t.slice(1)}</a>`).join('')}<a href="${P('opportunities.html')}?c=${id}">Opportunities ↗</a></nav>`;
   const leadEvent=evs.find(e=>e.featured)||evs[0];
   const leadArticle=news.find(n=>n.featured)||news[0];
-  const photographicLead=leadEvent?`<button class="edition-feature" type="button" data-ev="${esc(leadEvent.id)}"><small>${(leadEvent.endDate||leadEvent.date)>=shriToday()?'Upcoming event':'Event archive'} · ${fmt(leadEvent.date)}</small><strong>${esc(leadEvent.title)}</strong><span>${esc(leadEvent.location)} ↗</span></button>`:'';
+  const photographicLead=leadEvent?`<button class="edition-feature" type="button" data-ev="${esc(leadEvent.id)}"><small>${!leadEvent.date||(leadEvent.endDate||leadEvent.date)>=shriToday()?'Upcoming event':'Event archive'} · ${fmt(leadEvent.date)}</small><strong>${esc(leadEvent.title)}</strong><span>${esc(leadEvent.location)} ↗</span></button>`:'';
   const hero=`<div class="edition-hero"><div class="edition-art" aria-hidden="true"><img src="${esc(categoryImage(id,true))}" style="object-position:50% ${Number(c.position??50)}%" alt=""></div><div class="edition-intro"><small>${esc(c.kicker)}</small><h1>${esc(c.title)}</h1><p>${esc(c.desc)}</p><a href="${editionURL(id,'events')}">Explore events <span>→</span></a></div>${photographicLead}</div>`;
   host.innerHTML=navigation+(tab==='overview'?hero:`<div class="edition-section-title"><h1>${esc(title)}</h1></div>`)+'<div id="smTabBody"></div>';
   const body=$('#smTabBody');
@@ -128,7 +128,7 @@ function categoryPage(){
     let page=1;
     const draw=()=>{const slice=orgs.slice((page-1)*SHRI_PAGE_SIZE,page*SHRI_PAGE_SIZE);body.innerHTML=`<div class="org-grid">${slice.map(orgCard).join('') || '<p>No organizations listed.</p>'}</div><nav class="sm-pager">${pager('corg',orgs.length,page,n=>{page=n;draw()})}</nav>`};draw();
   }else{
-    miniCalendar(body,c,evs);
+    miniCalendar(body,c,evs.filter(e=>e.date));
   }
 }
 
