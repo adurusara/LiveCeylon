@@ -109,7 +109,10 @@ function eventPoster(event){
   <span class="poster-caption" aria-hidden="true"><strong>${escapeHTML(event.title)}</strong><small class="lm-poster-extra">${escapeHTML([event.time,event.location].filter(Boolean).join(' · '))}</small></span>
  </button>`;
 }
-function renderDynamicEventDirectory(){const grid=document.getElementById('eventCatalogGrid');if(!grid)return;grid.innerHTML='';const sort=document.getElementById('catalogSort')?.value||'date';const sorted=sort==='title'?calendarEvents.slice().sort((a,b)=>a.title.localeCompare(b.title)):shriUpcomingFirst(calendarEvents,sort==='chronological'?'__date_only__':'all');sorted.forEach(e=>{const card=document.createElement('article');
+function renderDynamicEventDirectory(){const grid=document.getElementById('eventCatalogGrid');if(!grid)return;
+ const categorySelect=document.getElementById('catalogCategory');
+ if(categorySelect){const current=categorySelect.value;categorySelect.replaceChildren(new Option('All categories','all'),...window.SHRI.categories.map(c=>new Option(c.title,c.id)));if([...categorySelect.options].some(o=>o.value===current))categorySelect.value=current;}
+ grid.innerHTML='';const sort=document.getElementById('catalogSort')?.value||'date';const sorted=sort==='title'?calendarEvents.slice().sort((a,b)=>a.title.localeCompare(b.title)):shriUpcomingFirst(calendarEvents,sort==='chronological'?'__date_only__':'all');sorted.forEach(e=>{const card=document.createElement('article');
   card.className='catalog-event-card';
   card.dataset.tags=JSON.stringify(eventTags(e));
   card.dataset.date=e.date;card.dataset.endDate=e.endDate||e.date;

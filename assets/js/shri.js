@@ -9,8 +9,10 @@ const $=s=>document.querySelector(s);
 const catOf=id=>S.categories.find(c=>c.id===id);
 const fmt=(d,o)=>!d?"Date TBA":new Date(d+'T12:00:00').toLocaleDateString('en-GB',o||{day:'numeric',month:'short',year:'numeric'});
 const chip=c=>`<span class="sm-chip" style="--c:${c.color}">${c.glyph} ${esc(c.title)}</span>`;
-const edition=document.body.dataset.edition;
-const editionURL=(id,tab)=>P(id+'.html')+(tab?'?tab='+encodeURIComponent(tab):'');
+const generic=/\/category\.html$/.test(location.pathname);
+const edition=document.body.dataset.edition||(generic&&catOf(qs.get('c'))?qs.get('c'):'');
+if(edition)document.body.dataset.edition=edition;
+const editionURL=(id,tab)=>P(S.categoryPath(id,tab));
 const categoryImage=(id,scene=false)=>catOf(id)?.image||(['science','technology','media','arts','community','entertainment'].includes(id)?(inPages?'../':'')+'assets/images/'+(scene?'scene-':'')+id+'.webp':S.art(id));
 const RANGES=[['','All dates'],['today','Today'],['week','This week'],['nextweek','Next week'],['month','This month'],['nextmonth','Next month']];
 
@@ -91,14 +93,14 @@ function wireShelves(host){
 function categoryPage(){
   const host=$('#smCategoryPage');if(!host)return;
   const id=edition||qs.get('c'),c=catOf(id);
-  if(c&&!edition){location.replace(editionURL(id,qs.get('tab')));return}
+  if(c&&generic&&['science','technology','media','arts','community','entertainment'].includes(id)){const target=editionURL(id,qs.get('tab'));location.replace(target+(qs.get('edit')==='1'?(target.includes('?')?'&':'?')+'edit=1':''));return}
   if(!c){host.innerHTML='<div class="sm-empty"><h2>Choose a category</h2><div class="sm-tiles">'+tiles()+'</div></div>';return}
   const tabs=['overview','events','news','calendar','organizations'];
   const tab=tabs.includes(qs.get('tab'))?qs.get('tab'):'overview';
   document.title=c.title+' · LiveCeylon';
   const evs=shriUpcomingFirst(S.events.filter(e=>S.eventCategories(e).some(category=>category.id===id)),id),news=newsSorted(S.news.filter(n=>n.cat===id)),orgs=S.orgs.filter(o=>o.cat===id);
   host.style.setProperty('--c',c.color);
-  document.querySelector('.edition-name').textContent=c.title;
+  const name=document.querySelector('.edition-name');if(name){name.textContent=c.title;name.href=editionURL(id)}
   const title={overview:c.title,events:'Events',news:'News and Articles',calendar:'Calendar',organizations:'Organizations'}[tab];
   document.title=(tab==='overview'?'':title+' · ')+c.title+' · LiveCeylon';
   const navigation=`<nav class="edition-nav" aria-label="${esc(c.title)} sections">${tabs.map(t=>`<a href="${editionURL(id,t==='overview'?'':t)}" ${t===tab?'aria-current="page"':''}>${t==='news'?'News and Articles':t[0].toUpperCase()+t.slice(1)}</a>`).join('')}<a href="${P('opportunities.html')}?c=${id}">Opportunities ↗</a></nav>`;
