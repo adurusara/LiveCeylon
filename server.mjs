@@ -1,4 +1,5 @@
 import {addExplore} from './lib/explore-26.mjs';
+import {importRemoteImage} from './lib/image-import.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -241,6 +242,13 @@ http.createServer(async(req,res)=>{
     res.setHeader('Set-Cookie','shri_admin='+id+'; Path=/; HttpOnly; SameSite=Strict'+(process.env.SECURE_COOKIE==='1'?'; Secure':''));return send(200,{ok:true});
    }
    if(route==='/api/logout'){sessions.delete(token);res.setHeader('Set-Cookie','shri_admin=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict'+(process.env.SECURE_COOKIE==='1'?'; Secure':''));return send(200,{ok:true})}
+   if(route==='/api/import-image'){
+    const imported=await importRemoteImage(input.url);
+    const name=randomUUID()+'.jpg',url='/media/'+name;
+    fs.writeFileSync(path.join(store,'media',name),imported.bytes,{flag:'wx'});
+    persist({...state,mediaAssets:[...(state.mediaAssets||[]),{id:name,url,sourceUrl:imported.sourceURL,sourceFormat:imported.sourceFormat,originalBytes:imported.originalBytes,bytes:imported.bytes.length,width:imported.width,height:imported.height,createdAt:new Date().toISOString()}]});
+    return send(201,{url,width:imported.width,height:imported.height});
+   }
    if(route==='/api/upload'){
     const bytes=Buffer.from(String(input.image),'base64');if(bytes.length<5||bytes.length>2500000||bytes.readUInt16BE(0)!==0xffd8||bytes.readUInt16BE(bytes.length-2)!==0xffd9)fail(400,'Please select a JPEG image.');
     const name=randomUUID()+'.jpg';fs.writeFileSync(path.join(store,'media',name),bytes);return send(201,{url:'/media/'+name});
