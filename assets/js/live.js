@@ -115,6 +115,14 @@ function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 async function imageFile(file){const img=await createImageBitmap(file),ratio=Math.min(1,1800/Math.max(img.width,img.height)),cv=document.createElement('canvas');
  cv.width=Math.max(1,Math.round(img.width*ratio));cv.height=Math.max(1,Math.round(img.height*ratio));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);img.close();
  return (await api('upload',{image:cv.toDataURL('image/jpeg',.85).split(',')[1]})).url}
+async function importLinkedImages(record,previous={}){
+ const external=value=>typeof value==='string'&&/^https?:\/\//i.test(value);
+ const imported=new Map();
+ async function resolve(value){if(!imported.has(value))imported.set(value,(await api('import-image',{url:value})).url);return imported.get(value)}
+ if(external(record.image)&&record.image!==previous.image)record.image=await resolve(record.image);
+ if(Array.isArray(record.gallery)){for(const item of record.gallery){if(external(item.image)&&!(previous.gallery||[]).some(old=>old.image===item.image))item.image=await resolve(item.image)}}
+ return record;
+}
 async function openRecord(r){await ensureModel();const fresh=!r.id;
  const row=fresh?(r.group==='categories'?{color:'#36adc2',position:50,glyph:'✦'}:{category:document.body.dataset.edition||model.content.categories[0].id,draft:true}):model.content[r.group].find(x=>x.id===r.id);if(!row)return toast('This record is not in the publishing desk.',true);
  const d=$('#live-drawer');d.replaceChildren();d.hidden=false;
@@ -135,10 +143,10 @@ async function openRecord(r){await ensureModel();const fresh=!r.id;
  if(!fresh&&!['categories','footers','calendarSettings'].includes(r.group)){const del=mk('button','live-danger','Delete');del.type='button';del.onclick=async()=>{if(!confirm('Permanently delete this record?'))return;try{await api('delete',{group:r.group,id:r.id,revision:model.revision});location.reload()}catch(e){toast(e.message,true)}};act.append(del)}
  form.append(act);
  form.onsubmit=async e=>{e.preventDefault();const patch={};for(const f of form.elements){if(!f.name)continue;patch[f.name]=LISTS.has(f.name)?f.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const parts=l.split('|').map(v=>v.trim());return f.name==='gallery'?{image:parts[0],caption:parts.slice(1).join(' | ')}:f.name==='packages'?parts:l}):f.type==='checkbox'?f.checked:f.value}
-  try{if(fresh){
+  save.disabled=true;try{await importLinkedImages(patch,row);if(fresh){
     const result=await api('save',{group:r.group,revision:model.revision,record:patch});
     if(r.group==='categories'){location.assign('/pages/'+result.id+'.html');return}
-   }else await saveRecord(r.group,r.id,patch);location.reload()}catch(err){toast(err.message,true)}};
+   }else await saveRecord(r.group,r.id,patch);location.reload()}catch(err){toast(err.message,true)}finally{save.disabled=false}};
  d.append(form)}
 
 /* ---------- move / resize / adjust ---------- */

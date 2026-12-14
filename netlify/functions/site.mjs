@@ -1,12 +1,13 @@
 import {getStore} from '@netlify/blobs';
 import {handleCloud} from '../../lib/cloud-core.mjs';
+import {importRemoteImage} from '../../lib/image-import.mjs';
 import {createSupabaseStorage} from '../../lib/supabase-storage.mjs';
 import eventPage from '../../lib/event-page.mjs';
 import scope from '../../lib/deploy-scope.mjs';
 export const config={path:['/api/*','/assets/js/data.js','/layout.json','/media/*','/health','/pages/event-detail.html']};
 export default async (request,context)=>{
  try{
-  const options={password:process.env.ADMIN_PASSWORD,ip:context.ip||'unknown'};
+  const options={password:process.env.ADMIN_PASSWORD,ip:context.ip||'unknown',importImage:importRemoteImage};
   // Opt-in only; adding credentials alone does not migrate or switch the site.
   // Previews always retain their isolated Netlify Blobs namespace.
   if(scope==='production'&&process.env.LIVECEYLON_STORAGE_BACKEND==='supabase'){

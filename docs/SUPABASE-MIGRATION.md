@@ -17,3 +17,9 @@
 6. Keep automatic production SQL deployments disabled until manually applied migrations are reconciled and reviewed. Do not merge this draft as a finished migration.
 
 The existing /health endpoint reports function liveness only, not Supabase readiness. Existing media routes preserve current behavior; draft-image access control needs explicit review before production activation.
+
+## Stage 2 — external image importing and private read models
+
+Existing image URL fields now import newly pasted public HTTPS direct-image links and public Google Drive file shares before saving. JPEG, PNG, WebP, GIF (first frame), AVIF are converted to JPEG (max 2.5 MB); 50 MiB original download cap, 25 megapixel cap, IPv4 public hosts only, validated redirects, no SVG/HTML, private addresses, login-protected or hotlink-blocked hosts. Original source URL and dimensions/size are stored in mediaAssets and mirrored into lc_media_assets when Supabase is active. Only import images you are allowed to publish. Existing remote URLs are retained until replaced; local uploads still work. Imports can leave unreferenced files if a later record save fails; cleanup is not automated. Layout-only picture picker remains local upload. Local Node server is not yet wired to the import route.
+
+The second SQL migration creates private indexed per-collection tables with stable IDs and transactional projections of the current compatibility state. The state remains authoritative; these are not independently writable fully normalized tables. Apply before initial state import; it fails transactionally if state exists. Session and moderation state remain private. Migration utility, isolated Supabase verification, draft media gating and production activation remain pending.

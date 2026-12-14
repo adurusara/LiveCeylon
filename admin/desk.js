@@ -11,6 +11,14 @@ async function api(url,payload){
  const response=await fetch('/api/'+url,payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{cache:'no-store'});
  const result=await response.json();if(!response.ok){if(response.status===401){$('#desk').hidden=true;$('#login').hidden=false}throw Error(result.error)}return result;
 }
+async function importLinkedImages(record,previous={}){
+ const external=value=>typeof value==='string'&&/^https?:\/\//i.test(value);
+ const imported=new Map();
+ async function resolve(value){if(!imported.has(value))imported.set(value,(await api('import-image',{url:value})).url);return imported.get(value)}
+ if(external(record.image)&&record.image!==previous.image)record.image=await resolve(record.image);
+ if(Array.isArray(record.gallery)){for(const item of record.gallery){if(external(item.image)&&!(previous.gallery||[]).some(old=>old.image===item.image))item.image=await resolve(item.image)}}
+ return record;
+}
 function listen(el,event,fn){el.addEventListener(event,async e=>{try{await fn(e)}catch(err){notice(err.message)}})}
 function list(){
  const nav=$('#list');nav.replaceChildren();
@@ -84,6 +92,6 @@ listen($('#editor'),'submit',async e=>{
   if(['gallery','packages','benefits'].includes(f.name))value=value.split('\n').map(v=>v.trim()).filter(Boolean).map(v=>{const parts=v.split('|').map(x=>x.trim());return f.name==='gallery'?{image:parts[0],caption:parts.slice(1).join(' | ')}:f.name==='packages'?parts:v});
   record[f.name]=value;
  }
- const result=await api('save',{group,id:selected,revision:model.revision,record});await load(result.id);notice(record.draft?'Draft saved.':'Changes published.');
+ const submit=$('#save');submit.disabled=true;try{notice('Checking images and saving…');await importLinkedImages(record,model.content[group].find(r=>r.id===selected)||{});const result=await api('save',{group,id:selected,revision:model.revision,record});await load(result.id);notice(record.draft?'Draft saved.':'Changes published.')}finally{submit.disabled=false}
 });
 load().catch(err=>{if(err.message!=='Sign in to the publishing desk.')notice(err.message)});
