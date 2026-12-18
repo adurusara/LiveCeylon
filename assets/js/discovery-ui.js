@@ -27,7 +27,7 @@
    panel.append(column('Discover',routes.map(([n,u])=>link(n,pages+u))),column('Editions',sections));
    if(featured.length)panel.append(column('Event spotlight',featured.slice(0,3).map(e=>{
      const a=link('',eventURL(e)),img=el('img');img.src=photo(e);img.alt='';const copy=el('span','',e.title);
-     copy.append(el('small','',[date(e),e.location].filter(Boolean).join(' · ')));a.className='lm-menu-event';a.append(img,copy);return a;
+     copy.append(el('small','',[date(e),e.location,...eventAudienceLabels(e)].filter(Boolean).join(' · ')));a.className='lm-menu-event';a.append(img,copy);return a;
    })));
    header.append(panel);
    const open=on=>{panel.hidden=!on;button.setAttribute('aria-expanded',String(on))};
@@ -50,7 +50,7 @@
  let index=0,timer,paused=reduced.matches,hover=false;
  function render(){
    const e=featured[index],img=el('img'),copy=el('span','lm-deck-caption');
-   img.src=photo(e);img.alt='';copy.append(el('small','',[date(e),e.location].filter(Boolean).join(' · ')),el('strong','',e.title));
+   img.src=photo(e);img.alt='';copy.append(el('small','',[date(e),e.location,...eventAudienceLabels(e)].filter(Boolean).join(' · ')),el('strong','',e.title));
    poster.href=eventURL(e);poster.replaceChildren(img,copy);label.textContent=(index+1)+' / '+featured.length;
  }
  function move(by){index=(index+by+featured.length)%featured.length;render();schedule()}

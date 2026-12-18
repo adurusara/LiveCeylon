@@ -79,13 +79,85 @@ function shriFeatured(n){const pool=shriUpcomingFirst(calendarEvents),out=[],see
 function shriPagerHTML(total,page,fn){const pages=Math.ceil(total/SHRI_PAGE_SIZE);if(pages<=1)return '';let h='<button type="button" class="sm-page" '+(page<=1?'disabled':'')+' onclick="'+fn+'('+(page-1)+')" aria-label="Previous page">‹</button>';for(let i=1;i<=pages;i++)h+='<button type="button" class="sm-page'+(i===page?' on':'')+'" onclick="'+fn+'('+i+')" aria-label="Page '+i+'"'+(i===page?' aria-current="page"':'')+'>'+i+'</button>';h+='<button type="button" class="sm-page" '+(page>=pages?'disabled':'')+' onclick="'+fn+'('+(page+1)+')" aria-label="Next page">›</button>';return h}
 function shriGoCatalog(n){shriCatalogPage=n;applyCatalogFilters(true);document.getElementById('eventCatalogGrid')?.scrollIntoView({behavior:'smooth',block:'start'})}
 
+function extraLabels(e){
+  return (e.eventLabels||'').split(',').map(v=>v.trim()).filter(Boolean);
+}
+function eventAudienceLabels(e){
+  const age=e.ageRange;
+  return [e.targetGroup, age==='All ages'?age:age && 'Ages '+age.replace('-','–'), e.genderFocus,...extraLabels(e)].filter(Boolean);
+}
+function matchesAge(range,age){
+  if(!age || range==='All ages')return true;
+  if(!range)return false;
+  const [low,high]=range.replace('+','').split('-').map(Number);
+  return +age>=low && (high===undefined || +age<=high);
+}
+function discoverSelection(host){
+  let bar=document.getElementById('eventAudience');
+  if(!bar){
+    bar=document.createElement('div');
+    bar.id='eventAudience';
+    bar.setAttribute('role','search');
+    bar.setAttribute('aria-label','Filter events');
+    for(const [key,title,read] of [
+      ['group','Audience',e=>[e.targetGroup]],['age','Age',null],
+      ['gender','Gender',e=>[e.genderFocus]],['tag','Label',extraLabels]
+    ]){
+      const choices=read?[...new Set(calendarEvents.flatMap(read).filter(Boolean))].sort():[];
+      if(read?!choices.length:!calendarEvents.some(e=>e.ageRange))continue;
+      const label=document.createElement('label');
+      label.textContent=title;
+      const input=document.createElement(read?'select':'input');
+      input.id='aud-'+key;
+      if(read){
+        input.add(new Option('Any',''));
+        choices.forEach(v=>input.add(new Option(v,v)));
+      }else{
+        input.type='number';input.min=0;input.max=120;input.placeholder='Any';
+      }
+      label.append(input);bar.append(label);
+    }
+    if(!bar.children.length)return null;
+    bar.insertAdjacentHTML('beforeend','<button type="button">Reset</button><output aria-live="polite"></output>');
+    host.before(bar);
+    const refresh=()=>{bar.dataset.page=0;renderDiscoverBillboards()};
+    bar.addEventListener('input',refresh);
+    bar.querySelector('button').onclick=()=>{
+      bar.querySelectorAll('select,input').forEach(el=>el.value='');refresh();
+    };
+    const next=document.createElement('button');
+    next.type='button';next.id='aud-next';
+    host.after(next);
+  }
+  const value=k=>bar.querySelector('#aud-'+k)?.value||'';
+  const group=value('group'),gender=value('gender'),tag=value('tag'),age=value('age');
+  const invalid=bar.querySelector('input:invalid');
+  const active=group||gender||tag||age||invalid;
+  const hits=invalid?[]:calendarEvents.filter(e=>
+    (!group || e.targetGroup===group || e.targetGroup==='Everyone') &&
+    (!gender || e.genderFocus===gender || e.genderFocus==='All genders') &&
+    (!tag || extraLabels(e).includes(tag)) && matchesAge(e.ageRange,age));
+  const page=Number(bar.dataset.page||0);
+  const next=document.getElementById('aud-next');
+  next.hidden=!active || hits.length<=4;
+  const last=(page+1)*4>=hits.length;
+  next.textContent=last?'Back to first events':'Next events →';
+  next.onclick=()=>{bar.dataset.page=last?0:page+1;renderDiscoverBillboards()};
+  bar.querySelector('output').textContent=invalid?'Enter a whole age from 0 to 120':active?
+    (hits.length>4?(page*4+1)+'–'+Math.min((page+1)*4,hits.length)+' of ':'')+hits.length+(hits.length===1?' event':' events'):'';
+  return active?shriUpcomingFirst(hits).slice(page*4,page*4+4):null;
+}
 function renderDiscoverBillboards(){
   const host=document.getElementById('discoverEventBillboard');if(!host)return;
-  const featured=shriFeatured(4);host.style.setProperty('--radar-rows',Math.max(1,featured.length-1));if(!featured.length){host.innerHTML='<div class="billboard-loading">New events are coming soon.</div>';return;}
+  const selection=discoverSelection(host);
+  const featured=selection??shriFeatured(4);host.style.setProperty('--radar-rows',Math.max(1,featured.length-1));if(!featured.length){host.innerHTML=selection?'<div class="billboard-loading">No matching events. Try another filter or reset.</div>':'<div class="billboard-loading">New events are coming soon.</div>';return;}
   host.innerHTML=featured.map((e,i)=>{
     const date=e.date?new Date(e.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'Date TBA';
     const image=e.image||window.SHRI.art(e.category);
-    return `<button type="button" class="billboard-tile ${i===0?'billboard-feature':'billboard-mini'}" data-event-id="${escapeHTML(e.id)}" aria-label="Open full event page for ${escapeHTML(e.title)}"><img src="${escapeHTML(image)}" alt="" ${i===0?'fetchpriority="high"':'loading="lazy"'}><span class="billboard-badge">${escapeHTML(eventCategoryNames(e)||e.type||'Featured event')} · ${escapeHTML(date)}</span><span class="billboard-copy"><span class="billboard-type">${i===0?'FEATURED EVENT':'ON THE LiveCeylon RADAR'}</span><h2>${escapeHTML(e.title)}</h2><span class="billboard-summary">${escapeHTML(e.description||'Open the full event profile for information, gallery and official links.')}</span><span class="billboard-link">View event page <span>↗</span></span></span></button>`;
+    const labels=eventAudienceLabels(e);
+    if(!labels.length)labels.push('Audience unspecified');
+    const chips=labels.map(v=>`<span>${escapeHTML(v)}</span>`).join('');
+    return `<button type="button" class="billboard-tile ${i===0?'billboard-feature':'billboard-mini'}" data-event-id="${escapeHTML(e.id)}" aria-label="Open full event page for ${escapeHTML(e.title)} · ${escapeHTML(labels.join(', '))}"><img src="${escapeHTML(image)}" alt="" ${i===0?'fetchpriority="high"':'loading="lazy"'}><span class="billboard-badge">${escapeHTML(eventCategoryNames(e)||e.type||'Featured event')} · ${escapeHTML(date)}</span><span class="billboard-copy"><span class="billboard-type">${i===0?'FEATURED EVENT':'ON THE LiveCeylon RADAR'}</span><h2>${escapeHTML(e.title)}</h2><span class="aud-tags">${chips}</span><span class="billboard-summary">${escapeHTML(e.description||'Open the full event profile for information, gallery and official links.')}</span><span class="billboard-link">View event page <span>↗</span></span></span></button>`;
   }).join('');
   host.querySelectorAll('.billboard-tile').forEach(tile=>tile.addEventListener('click',()=>openDiscoverEventDirect(tile.dataset.eventId)));
 }

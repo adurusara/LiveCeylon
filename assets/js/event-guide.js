@@ -56,7 +56,7 @@
   if (event.description) overview.append(node('p',event.description));
   const formatDate = value => !value ? 'To be announced' : new Date(value+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const facts = node('dl');
-  for (const [label,value] of [['Date',event.endDate && event.endDate !== event.date ? formatDate(event.date)+' – '+formatDate(event.endDate) : formatDate(event.date)],['Time',event.time],['Venue',event.location],['Organizer',event.organizer],['Listing source',event.status],['Who can attend',event.eligibility],['Contact',event.contact]]) {
+  for (const [label,value] of [['Date',event.endDate && event.endDate !== event.date ? formatDate(event.date)+' – '+formatDate(event.endDate) : formatDate(event.date)],['Time',event.time],['Venue',event.location],['Organizer',event.organizer],['Listing source',event.status],['Audience',eventAudienceLabels(event).join(' · ')],['Who can attend',event.eligibility],['Contact',event.contact]]) {
     if (!value) continue;
     const pair = node('div');
     pair.append(node('dt',label),node('dd',value));

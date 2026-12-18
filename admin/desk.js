@@ -29,9 +29,13 @@ async function imageFile(file){
  return (await api('upload',{image:canvas.toDataURL('image/jpeg',.85).split(',')[1]})).url;
 }
 function editorField(key,val,row){
- const wrap=element('label',labels[key]||(/^text\d+$/.test(key)?'Page text · '+key.slice(4):key[0].toUpperCase()+key.slice(1)));
+ const field=group==='events' && model.audienceFields?.[key];
+ const wrap=element('label',field?.label||labels[key]||(/^text\d+$/.test(key)?'Page text · '+key.slice(4):key[0].toUpperCase()+key.slice(1)));
  let f;
- if(key==='weekStart'){
+ if(field?.options){
+  f=element('select');f.append(option('','Unspecified'));
+  field.options.forEach(v=>f.append(option(v,v)));f.value=val||'';
+ }else if(key==='weekStart'){
   f=element('select');['Sunday','Monday'].forEach(day=>f.append(option(day,day)));f.value=val;
  }else if(key==='secondaryCategory'||key==='cat'||(key==='category'&&group==='events')||key==='event'){
   f=element('select');if(key==='event'||key==='secondaryCategory')f.append(option('','None'));
