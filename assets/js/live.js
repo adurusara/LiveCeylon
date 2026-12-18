@@ -121,7 +121,12 @@ async function openRecord(r){await ensureModel();const fresh=!r.id;
  const head=mk('div','live-dhead'),close=mk('button','live-x','×');close.type='button';close.setAttribute('aria-label','Close');close.onclick=()=>d.hidden=true;head.append(mk('strong','',row.name||row.title||('Add '+r.group.replace('competitions','opportunity'))),close);d.append(head);
  const form=mk('form','live-form');
  for(const k of model.fields[r.group]){const lab=mk('label','',guideLabels[k]?guideLabels[k]:k==='secondaryCategory'?'Second category (optional)':k==='cat'?'Category':k==='kicker'?'Category introduction':k==='position'?'Hero image vertical focus (%)':k[0].toUpperCase()+k.slice(1));let f;
-  if(k==='weekStart'){f=mk('select');['Sunday','Monday'].forEach(day=>f.append(new Option(day,day)));f.value=row[k]}
+  const field=r.group==='events' && model.audienceFields?.[k];
+  if(field)lab.textContent=field.label;
+  if(field?.options){
+   f=mk('select');f.append(new Option('Unspecified',''));
+   field.options.forEach(v=>f.append(new Option(v,v)));f.value=row[k]||'';
+  }else if(k==='weekStart'){f=mk('select');['Sunday','Monday'].forEach(day=>f.append(new Option(day,day)));f.value=row[k]}
   else if(k==='secondaryCategory'||k==='cat'||(k==='category'&&r.group==='events')||k==='event'){f=mk('select');if(k==='event'||k==='secondaryCategory')f.append(new Option('None',''));(k==='event'?model.content.events:model.content.categories).forEach(x=>f.append(new Option(x.title,x.id)));if(row[k])f.value=row[k]}
   else if(['featured','sample','verified'].includes(k)){f=mk('input');f.type='checkbox';f.checked=!!row[k];lab.classList.add('live-check')}
   else if(LISTS.has(k)){lab.textContent=k==='gallery'?'Gallery · image URL | caption per line':k==='packages'?'Packages · name | amount | description per line':'Benefits · one per line';f=mk('textarea');f.value=(row[k]||[]).map(v=>Array.isArray(v)?v.join(' | '):typeof v==='object'?v.image+' | '+(v.caption||''):v).join('\n')}
@@ -247,9 +252,11 @@ function loginDialog(){if($('#live-login'))return;const d=mk('div');d.id='live-l
 
 /* ---------- start ---------- */
 async function start(){
- try{const r=await fetch('/layout.json',{cache:'no-store'});if(r.ok){L=await r.json();slice=JSON.parse(JSON.stringify(L.pages?.[PAGE]||(detail?L.pages?.[PAGEFILE]:null)||{items:{},order:{}}));slice.items??={};slice.order??={}}}catch{}
+ try{const r=await fetch('/layout.json?editor',{cache:'no-store'});if(r.ok){L=await r.json();slice=JSON.parse(JSON.stringify(L.pages?.[PAGE]||(detail?L.pages?.[PAGEFILE]:null)||{items:{},order:{}}));slice.items??={};slice.order??={}}}catch{}
  ready=true;refresh();
- try{const r=await fetch('/api/session',{cache:'no-store'});admin=r.ok}catch{admin=false}
+ // New servers include editor state in the uncached layout response.
+ if(typeof L.signedIn==='boolean')admin=L.signedIn;
+ else try{const r=await fetch('/api/session',{cache:'no-store'});admin=r.ok}catch{admin=false}
  if(admin)buildUI();
  else {if(qs.has('edit'))loginDialog();addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='e'){e.preventDefault();if(location.protocol!=='file:')loginDialog()}})} }
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();

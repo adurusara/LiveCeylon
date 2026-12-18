@@ -1,3 +1,4 @@
+import {audienceFields, validateAudience} from './lib/audience.mjs';
 import {addExplore} from './lib/explore-26.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -39,7 +40,7 @@ if(!process.env.ADMIN_PASSWORD)console.log('Administrator password for this run:
 const sessions=new Map(),failures=new Map();
 const groups=Object.keys(seed);
 const fixed=new Set(['categories','pages','footers','calendarSettings']);
-const optional={footers:['image'],categories:['image','position'],events:['endDate','eligibility','documents','editions','sponsorship','results','registrationUrl','contact','lineup','programme','admission','entryNotes','directions','mapUrl','secondaryCategory','featured','gallery'],news:['featured','image'],orgs:['image','verified','phone','location','link'],competitions:['rulesUrl','officialUrl'],talent:['phone','instagram','facebook','image'],aspire:['phone','instagram','facebook']};
+const optional={footers:['image'],categories:['image','position'],events:['endDate',...Object.keys(audienceFields),'eligibility','documents','editions','sponsorship','results','registrationUrl','contact','lineup','programme','admission','entryNotes','directions','mapUrl','secondaryCategory','featured','gallery'],news:['featured','image'],orgs:['image','verified','phone','location','link'],competitions:['rulesUrl','officialUrl'],talent:['phone','instagram','facebook','image'],aspire:['phone','instagram','facebook']};
 const recordFields={
  "events": [
   "title",
@@ -150,6 +151,7 @@ function clean(group,input,existing){
   }
   record[key]=val;
  }
+ if(group==='events')validateAudience(record,fail);
  if(!(record.name||record.title))fail(400,'A title or name is required.');
  if((group==='news'||(group==='events'&&(record.date||record.endDate||existing?.date!=='')))&&!/^\d{4}-\d\d-\d\d$/.test(record.date))fail(400,'Please enter a date.');
  if(['events','news','orgs','competitions'].includes(group)&&!state.content.categories.some(c=>c.id===(group==='events'?record.category:record.cat)))fail(400,'Choose a category.');
@@ -199,8 +201,17 @@ http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost'),route=url.pathname,token=/shri_admin=([a-zA-Z0-9_-]+)/.exec(req.headers.cookie||'')?.[1];
   const auth=(sessions.get(token)||0)>Date.now();
   if(route==='/health'&&req.method==='GET')return send(200,{ok:true});
-  if(route==='/assets/js/data.js'&&['GET','HEAD'].includes(req.method))return send(200,'window.SHRI='+JSON.stringify(data())+source.slice(split)+'\nwindow.SHRI_EVENT_ORDER='+JSON.stringify(Object.fromEntries(Object.entries(state.eventOrder).map(([k,ids])=>[k,ids.filter(id=>data().events.some(e=>e.id===id))])))+';','text/javascript');
-  if(route==='/layout.json'&&req.method==='GET')return send(200,{rev:state.layout.rev,pages:state.layout.pages});
+  if(route==='/assets/js/data.js'&&['GET','HEAD'].includes(req.method)){
+   const published=data();
+   const visibleIds=new Set(published.events.map(event=>event.id));
+   const order=Object.fromEntries(Object.entries(state.eventOrder).map(([key,ids])=>[key,ids.filter(id=>visibleIds.has(id))]));
+   return send(200,'window.SHRI='+JSON.stringify(published)+source.slice(split)+'\nwindow.SHRI_EVENT_ORDER='+JSON.stringify(order)+';','text/javascript');
+  }
+  if(route==='/layout.json'&&req.method==='GET'){
+   const layout={rev:state.layout.rev,pages:state.layout.pages};
+   if(url.searchParams.has('editor'))layout.signedIn=auth;
+   return send(200,layout);
+  }
   if(route==='/api/public/memory'&&req.method==='GET'){
    const code=String(url.searchParams.get('code')||'').toUpperCase();
    const batch=memoryState.batches.find(b=>b.code.toUpperCase()===code&&b.published);
@@ -227,7 +238,7 @@ http.createServer(async(req,res)=>{
   }
   if(route.startsWith('/api/')){
    if(route!=='/api/login'&&!auth)fail(401,'Sign in to the publishing desk.');
-   if(req.method==='GET'&&route==='/api/desk')return send(200,{revision:state.revision,content:state.content,eventOrder:state.eventOrder,fields:{...fields,orgs:fields.orgs.filter(key=>key!=='reach')}});
+   if(req.method==='GET'&&route==='/api/desk')return send(200,{revision:state.revision,content:state.content,eventOrder:state.eventOrder,audienceFields,fields:{...fields,orgs:fields.orgs.filter(key=>key!=='reach')}});
    if(req.method==='GET'&&route==='/api/memory-admin')return send(200,{revision:memoryState.revision,batches:memoryState.batches,comments:memoryState.comments,events:state.content.events.filter(e=>!e.draft).map(e=>({id:e.id,title:e.title,date:e.date,location:e.location}))});
    if(req.method==='GET'&&route==='/api/session')return send(200,{ok:true,revision:state.revision,layoutRev:state.layout.rev});
    if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host))fail(403,'Request denied.');
