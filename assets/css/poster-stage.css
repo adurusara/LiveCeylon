@@ -1,0 +1,42 @@
+.lc-stage{min-width:0;width:100%;align-self:center;position:relative;isolation:isolate;container-type:inline-size;padding:22px 0;color:#fff}
+.lc-track{position:relative;height:clamp(260px,78cqw,460px);touch-action:pan-y pinch-zoom;user-select:none}
+.lc-track .lc-card{position:absolute;display:block;top:0;left:50%;height:100%;width:min(49%,300px);padding:0;overflow:hidden;border-radius:18px;box-shadow:0 18px 32px #02071480;background:#091629;border:1px solid #eff7ff52;text-align:left;transform-origin:50% 90%;cursor:pointer;transition:transform .48s cubic-bezier(.2,.75,.2,1),filter .35s}
+.lc-track .lc-card[data-slot="0"]{transform:translateX(-50%);z-index:3;border-color:#97dcff;box-shadow:0 16px 34px #0009,0 0 25px #54baff2b}
+.lc-card[data-slot="1"],.lc-card[data-slot="-1"]{z-index:2;filter:brightness(.65)}
+.lc-card[data-slot="1"]{transform:translateX(-24%) rotate(6deg) scale(.91)}
+.lc-card[data-slot="-1"]{transform:translateX(-76%) rotate(-6deg) scale(.91)}
+.lc-card[data-slot="2"],.lc-card[data-slot="-2"]{filter:brightness(.42)}
+.lc-card[data-slot="2"]{transform:translateX(-10%) rotate(11deg) scale(.81)}
+.lc-card[data-slot="-2"]{transform:translateX(-90%) rotate(-11deg) scale(.81)}
+.lc-card:not([data-slot="0"]):hover{filter:brightness(.92)}
+.lc-stage .lc-card img.lc-image{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+.lc-caption{position:absolute;inset:auto 0 0;padding:64px 16px 18px;background:linear-gradient(transparent,#030b18ee 45%,#030b18);color:white;overflow-wrap:anywhere}
+.lc-caption>*{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2}
+.lc-topic{font:700 10px/1.35 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#96dcff}
+.lc-title{margin:6px 0;font:700 clamp(17px,4.3cqw,26px)/1.08 "DM Sans",sans-serif;letter-spacing:-.035em}
+.lc-meta{font:12px/1.4 system-ui;color:#d1dfef}
+.lc-controls{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:24px}
+.lc-controls .lc-action{border-radius:24px;background:#ffffff10;border:1px solid #ffffff52;color:white;min-width:44px;height:44px;font:600 15px system-ui;cursor:pointer;padding:0 12px}
+.lc-controls .lc-action:hover{background:#ffffff30}
+.lc-count{font:600 12px monospace;letter-spacing:.08em}
+.lc-stage :focus-visible{outline:3px solid #fff;outline-offset:3px}
+.lc-single .lc-card{width:min(78%,345px)}
+@container(max-width:390px){.lc-track .lc-card{width:56%}.lc-single .lc-track .lc-card{width:78%}.lc-caption{padding:46px 10px 12px}.lc-controls{gap:5px}.lc-card[data-slot="2"],.lc-card[data-slot="-2"]{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.lc-track .lc-card{transition:none}}
+
+#app.profile .profile-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #9ecbff47;border-radius:28px;padding:clamp(18px,4vw,50px);background:radial-gradient(ellipse at 80% 40%,#21486e,transparent 58%),linear-gradient(130deg,#081120,#102a46);grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;color:#fff}
+#app .profile-hero h1{font:700 clamp(38px,5.2vw,76px)/1.03 'DM Sans',sans-serif;color:white;letter-spacing:-.055em;text-wrap:balance;margin:18px 0 24px}
+#app .profile-hero small{font:600 11px/1.6 system-ui;color:#9adfff;letter-spacing:.13em}
+#app .profile-hero p{color:#d6e6f7;line-height:1.55;margin:12px 0}
+#app .profile-hero nav a,#app .profile-nav a{padding:8px 14px;border-radius:30px;text-decoration:none;font-size:14px;border:1px solid #87bbea73}
+#app .profile-hero .lc-cta{display:inline-block;color:#08192b;background:#afe9ff;padding:14px 24px;border-radius:30px;text-decoration:none;margin-top:12px;font-weight:700}
+#app .profile-section dl{gap:12px}
+#app .profile-section dl>div{padding:18px;background:#81bdfa13;border:1px solid #81bdfa40;border-radius:15px}
+#app .profile-section h2{letter-spacing:-.035em}
+#app .profile-gallery img{border-radius:16px;background:#0b1c30;object-fit:contain}
+#app .profile-gallery figcaption{font-size:14px;margin-top:10px}
+dialog.lc-viewer{position:fixed;margin:auto;background:#09162a;color:white;border:0;border-radius:16px;padding:12px;max-width:96vw}
+.lc-viewer::backdrop{background:#020913ed}
+.lc-viewer img{display:block;max-width:88vw;max-height:78dvh;object-fit:contain}
+.lc-viewer button{display:block;margin:0 0 10px auto;background:#203955;color:white;padding:12px 18px;border:0;border-radius:22px;cursor:pointer}
+@media(max-width:780px){#app.profile .profile-hero{grid-template-columns:minmax(0,1fr)}#app .profile-hero h1{margin:12px 0 18px}}
