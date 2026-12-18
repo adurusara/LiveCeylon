@@ -8,6 +8,11 @@
  document.body.dataset.theme=edition?.id||'network';
  if(edition)document.body.style.setProperty('--sm-accent',edition.color);
  const footer=document.querySelector('footer,.footer');
+ // Discover starts with the network stylesheet. Preserve category deep links.
+ if(edition && (!file || file==='index.html')){
+   const sheet=document.querySelector('link[href$="/css/portal.css"]');
+   if(sheet)sheet.href=sheet.href.replace('/portal.css','/styles.css');
+ }
  if(!edition){
    const sheet=document.querySelector('link[href$="/css/styles.css"]');
    if(sheet)sheet.href=sheet.href.replace('/styles.css','/portal.css');

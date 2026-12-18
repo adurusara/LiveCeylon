@@ -252,9 +252,11 @@ function loginDialog(){if($('#live-login'))return;const d=mk('div');d.id='live-l
 
 /* ---------- start ---------- */
 async function start(){
- try{const r=await fetch('/layout.json',{cache:'no-store'});if(r.ok){L=await r.json();slice=JSON.parse(JSON.stringify(L.pages?.[PAGE]||(detail?L.pages?.[PAGEFILE]:null)||{items:{},order:{}}));slice.items??={};slice.order??={}}}catch{}
+ try{const r=await fetch('/layout.json?editor',{cache:'no-store'});if(r.ok){L=await r.json();slice=JSON.parse(JSON.stringify(L.pages?.[PAGE]||(detail?L.pages?.[PAGEFILE]:null)||{items:{},order:{}}));slice.items??={};slice.order??={}}}catch{}
  ready=true;refresh();
- try{const r=await fetch('/api/session',{cache:'no-store'});admin=r.ok}catch{admin=false}
+ // New servers include editor state in the uncached layout response.
+ if(typeof L.signedIn==='boolean')admin=L.signedIn;
+ else try{const r=await fetch('/api/session',{cache:'no-store'});admin=r.ok}catch{admin=false}
  if(admin)buildUI();
  else {if(qs.has('edit'))loginDialog();addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='e'){e.preventDefault();if(location.protocol!=='file:')loginDialog()}})} }
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();

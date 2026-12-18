@@ -1,5 +1,7 @@
 (() => {
  const site=window.SHRI;
+ const fallback=document.getElementById('heroFallback');
+ if(!site?.events?.length && fallback)fallback.replaceWith(fallback.content);
  if(!site)return;
  const inPages=location.pathname.includes('/pages/'), pages=inPages?'':'pages/', root=inPages?'../':'';
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
@@ -26,7 +28,7 @@
    sections.push(link('All categories',pages+'categories.html'));
    panel.append(column('Discover',routes.map(([n,u])=>link(n,pages+u))),column('Editions',sections));
    if(featured.length)panel.append(column('Event spotlight',featured.slice(0,3).map(e=>{
-     const a=link('',eventURL(e)),img=el('img');img.src=photo(e);img.alt='';const copy=el('span','',e.title);
+     const a=link('',eventURL(e)),img=el('img');img.loading='lazy';img.src=photo(e);img.alt='';const copy=el('span','',e.title);
      copy.append(el('small','',[date(e),e.location,...eventAudienceLabels(e)].filter(Boolean).join(' · ')));a.className='lm-menu-event';a.append(img,copy);return a;
    })));
    header.append(panel);
@@ -42,7 +44,7 @@
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){close();button.focus()}});
    button.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!panel.hidden){e.preventDefault();panel.querySelector('a').focus()}});
  }
- const image=document.querySelector('.discover-hero-photo');
+ const image=fallback||document.querySelector('.discover-hero-photo');
  if(!image||!featured.length)return;
  const stage=el('section','lm-deck');stage.setAttribute('aria-label','Featured event posters');
  const poster=link('','#'),controls=el('div','lm-deck-controls'),label=el('span'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,6 +52,8 @@
  let index=0,timer,paused=reduced.matches,hover=false;
  function render(){
    const e=featured[index],img=el('img'),copy=el('span','lm-deck-caption');
+   img.fetchPriority='high';
+   img.onerror=()=>{img.onerror=null;img.src=site.art(e.category)};
    img.src=photo(e);img.alt='';copy.append(el('small','',[date(e),e.location,...eventAudienceLabels(e)].filter(Boolean).join(' · ')),el('strong','',e.title));
    poster.href=eventURL(e);poster.replaceChildren(img,copy);label.textContent=(index+1)+' / '+featured.length;
  }

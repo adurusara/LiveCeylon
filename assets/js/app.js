@@ -142,7 +142,13 @@ function discoverSelection(host){
   next.hidden=!active || hits.length<=4;
   const last=(page+1)*4>=hits.length;
   next.textContent=last?'Back to first events':'Next events →';
-  next.onclick=()=>{bar.dataset.page=last?0:page+1;renderDiscoverBillboards()};
+  next.onclick=()=>{
+    bar.dataset.page=last?0:page+1;
+    renderDiscoverBillboards();
+    const first=host.querySelector('.billboard-tile');
+    first?.focus({preventScroll:true});
+    host.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  };
   bar.querySelector('output').textContent=invalid?'Enter a whole age from 0 to 120':active?
     (hits.length>4?(page*4+1)+'–'+Math.min((page+1)*4,hits.length)+' of ':'')+hits.length+(hits.length===1?' event':' events'):'';
   return active?shriUpcomingFirst(hits).slice(page*4,page*4+4):null;
