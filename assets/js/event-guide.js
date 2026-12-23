@@ -22,16 +22,23 @@
   document.title = event.title + ' · LiveCeylon';
   document.querySelector('meta[name="description"]').content = event.description || event.title;
   const categories = site.eventCategories(event);
-  const hero = node('header');
+  document.body.classList.add('event-page');
+  if (categories.length) {
+    catalogue.textContent = '← Back to ' + categories[0].title;
+    catalogue.href = encodeURIComponent(categories[0].id) + '.html?tab=events';
+  }
+  const hero = node('div');
   hero.className = 'profile-hero';
   const intro = node('div');
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Colombo'});
-  intro.append(node('small', [!event.date ? 'Upcoming event' : (event.endDate || event.date) < today ? 'Event archive' : 'Event listing', event.type].filter(Boolean).join(' · ')), node('h1', event.title));
+  const archived = (event.endDate || event.date || today) < today;
   const categoryNav = node('nav');
   categoryNav.setAttribute('aria-label','Event categories');
   for (const c of categories) categoryNav.append(link(c.title, encodeURIComponent(c.id)+'.html?tab=events'));
-  intro.append(categoryNav);
-  hero.append(intro);
+  if (archived) categoryNav.append(node('small','Event archive'));
+  intro.append(categoryNav, node('h1',event.title));
+  if (event.type) intro.append(node('h2', event.type));
+  if (event.organizer) intro.append(node('p','Organised by ' + event.organizer));
   const web = value => /^https?:\/\/[^\s]+$/i.test(value || '');
   const media=eventPosters(event);
   const dialog=node('dialog');
@@ -43,42 +50,53 @@
   close.onclick=()=>dialog.close();
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
   large.onerror=()=>{large.onerror=null;large.src=site.art(event.category)};
-  hero.append(posterStage(media,{label:'Event images',onOpen(item){
-    large.alt=item.title;large.src=item.src;dialog.showModal();
-  }}));
-  const when=event.date?new Date(event.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Date to be announced';
-  intro.append(node('p',[when,event.time,event.location].filter(Boolean).join(' · ')));
-  const labels=eventAudienceLabels(event);
-  if(labels.length)intro.append(node('p',labels.join(' · ')));
-  const action=(!event.date||(event.endDate||event.date)>=today)&&web(event.registrationUrl)
-    ?link('Register ↗',event.registrationUrl):link('Event details ↓','#overview');
-  action.className='lc-cta';intro.append(action);
+  function enlarge(item) {
+    large.alt=item.title;
+    large.src=item.src;
+    dialog.showModal();
+  }
+  hero.append(posterStage(media,{label:'Event images',onOpen:enlarge}),intro);
+  const formatDate = value => !value ? 'Date to be announced' : new Date(value+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const range = event.endDate && event.endDate !== event.date
+    ? formatDate(event.date)+' – '+formatDate(event.endDate) : formatDate(event.date);
+  const facts = node('dl');
+  function fact(label,value,detail) {
+    if (!value && !detail) return;
+    const pair = node('div'), description = node('dd',value);
+    if (detail) description.append(typeof detail==='string' ? node('span',detail) : detail);
+    pair.append(node('dt',label),description);
+    facts.append(pair);
+  }
+  fact('When',range,event.time);
+  fact('Where',event.location,web(event.mapUrl) ? link('Get directions ↗',event.mapUrl) : null);
+  fact('Who',eventAudienceLabels(event).join(' · '),event.eligibility);
+  intro.append(facts);
+  const action = !archived && web(event.registrationUrl)
+    ? link('Register now ↗',event.registrationUrl) : link('Event details ↓','#overview');
+  action.className='lc-cta';
+  intro.append(action);
   const jump = node('nav');
   jump.className='profile-nav';
   jump.setAttribute('aria-label','On this page');
   host.append(hero, jump);
-  function section(id, title) {
+  const details = node('div');
+  details.className = 'event-columns';
+  host.append(details);
+  function section(id, title, parent=details) {
     const box = node('section');
     box.id = id;
     box.className = 'profile-section';
     box.append(node('h2', title));
     jump.append(link(title, '#'+id));
-    host.append(box);
+    parent.append(box);
     return box;
   }
   const overview = section('overview', 'Overview');
+  overview.firstChild.textContent = 'About the event';
   if (event.description) overview.append(node('p',event.description));
-  const formatDate = value => !value ? 'To be announced' : new Date(value+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const facts = node('dl');
-  for (const [label,value] of [['Date',event.endDate && event.endDate !== event.date ? formatDate(event.date)+' – '+formatDate(event.endDate) : formatDate(event.date)],['Time',event.time],['Venue',event.location],['Organizer',event.organizer],['Listing source',event.status],['Audience',eventAudienceLabels(event).join(' · ')],['Who can attend',event.eligibility],['Contact',event.contact]]) {
-    if (!value) continue;
-    const pair = node('div');
-    pair.append(node('dt',label),node('dd',value));
-    facts.append(pair);
-  }
-  overview.append(facts);
+  if (event.status) overview.append(node('small','Source: '+event.status));
+  if (!event.description && !event.status && !web(event.link)) overview.append(node('p',event.type || event.title));
   if (web(event.link)) overview.append(link('Organizer’s event page ↗',event.link));
-  if ((!event.date || (event.endDate || event.date) >= today) && web(event.registrationUrl)) overview.append(link('Register with the organizer ↗',event.registrationUrl));
   function lines(text) { return (text || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean) }
   for (const [field,title] of [['programme','Programme'],['lineup','Performers & speakers'],['admission','Tickets & admission'],['entryNotes','Before you go'],['directions','Getting there'],['documents','Documents'],['editions','Previous editions'],['results','Results'],['sponsorship','Sponsorship']]) {
     const entries = lines(event[field]);
@@ -97,19 +115,24 @@
     }
     if (hasMap) box.append(link('Open venue map ↗',event.mapUrl));
   }
-  if (event.gallery?.length) {
-    const box = section('gallery','Gallery');
-    const grid = node('div');grid.className='profile-gallery';
-    for (const item of event.gallery) {
-      const figure = node('figure'), img = node('img');
-      const url=typeof item==='string' ? item : item?.image || item?.url;
-      if(!web(url) && !/^\/assets\/images\/[\w-]+\.(jpg|webp)$/.test(url) && !/^\/media\/[a-f0-9-]+\.jpg$/.test(url || '')) continue;
-      img.src=url;img.loading='lazy';img.alt=item.caption || event.title+' photograph';
-      const full = link('',url);full.append(img);figure.append(full);
-      if(item.caption) figure.append(node('figcaption',item.caption));
-      grid.append(figure);
-    }
-    box.append(grid);
+  // The cover may also be a captioned gallery item. Preserve it here.
+  const photos = eventPosters(event,{galleryOnly:true});
+  if (photos.length) {
+    const box = section('gallery','Gallery',host);
+    box.firstChild.textContent='Event gallery';
+    const caption = node('p');
+    caption.className = 'photo-description';
+    caption.setAttribute('aria-live','polite');
+    const stage = posterStage(photos,{label:'Event gallery',onOpen:enlarge,
+      onChange(item) { caption.textContent = item.title === event.title ? '' : item.title; }
+    });
+    stage.classList.add('photo-loop');
+    stage.dataset.size = Math.min(photos.length,5);
+    box.append(stage,caption);
+  }
+  if (event.contact) {
+    const contact = section('contact','Contact',host);
+    contact.append(node('p',event.contact));
   }
   jump.hidden = jump.childElementCount < 2;
 })();

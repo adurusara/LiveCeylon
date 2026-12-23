@@ -1,0 +1,120 @@
+/* Let the category scene show through the entire event page. */
+html body.event-page[data-theme] {
+  background-color:var(--sm-bg);
+  --rule:color-mix(in srgb,var(--sm-accent) 24%,#fff1);
+}
+.event-page #app.profile {
+  width:min(1180px,92%);
+  color:#f7faf8;
+  background:transparent;
+  --event-light:color-mix(in srgb,var(--sm-accent) 67%,white);
+}
+.event-page #app.profile .profile-hero {
+  background:none;
+  border:0;
+  padding:0;
+  overflow:visible;
+  gap:clamp(28px,5vw,76px);
+  grid-template-columns:minmax(0, .96fr) minmax(0,1.04fr);
+}
+.event-page #app .profile-hero h1 {
+  font-size:clamp(38px,5.8vw,82px);
+  margin:14px 0;
+}
+.event-page #app h2 {
+  color:inherit;
+  font:700 clamp(22px,2.4vw,34px)/1.16 var(--mn-font,system-ui);
+  letter-spacing:-.04em;
+  margin:0 0 14px;
+}
+.event-page #app .profile-hero h2 {font-size:clamp(20px,2vw,29px)}
+.event-page #app .profile-hero nav a,
+.event-page #app .profile-nav a {
+  padding:4px 0;
+  border:none;
+  border-radius:0;
+  font-weight:700;
+  color:var(--event-light);
+}
+.event-page #app .profile-hero nav a::before {content:'● ';font-size:.85em}
+.event-page #app .profile-nav {border-color:var(--rule);padding:10px 0;gap:8px 26px}
+.event-page #app .profile-nav a:hover,.event-page #app nav a:focus-visible {
+  background:none;
+  text-decoration:underline;
+}
+.event-page #app .profile-hero dl {margin:20px 0 8px}
+.event-page #app .profile-hero dl div {
+  display:grid;
+  grid-template-columns:4.6rem 1fr;
+  padding:14px 0;
+  border-top:1px solid var(--rule);
+}
+.event-page #app dt,.event-page #app strong,.event-page #app .profile-section a {color:var(--event-light)}
+.event-page #app dt {font-size:14px;font-weight:700}
+.event-page #app dd {margin:0;font-weight:700;white-space:pre-line}
+.event-page #app dd :is(span,a) {display:block;font-weight:400;font-size:15px}
+.event-page #app .profile-hero .lc-cta {
+  display:block;
+  text-align:center;
+  border-radius:8px;
+  background:var(--event-light);
+  color:#090e0a;
+}
+.event-page #app .lc-cta:hover {filter:brightness(1.12)}
+.event-page #app .event-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6%}
+.event-page #app .event-columns section:last-child:nth-child(odd) {grid-column:1/-1}
+.event-page #app .profile-section {border-color:var(--rule)}
+.event-page #app .profile-section p {margin:10px 0}
+.event-page #app .profile-section small {display:block;opacity:.8}
+.event-page #app .profile-section:not(#overview) p+p {border-top:1px solid #ffffff21;padding-top:10px}
+.event-page #app .lc-track .lc-card {border-radius:10px}
+.event-page #app .lc-caption {display:none}
+.event-page #app .lc-card[data-slot="0"]::after {
+  content:'⤢';
+  position:absolute;
+  right:8px;bottom:8px;
+  background:#090e0ac9;
+  color:white;
+  border-radius:50%;
+  font:22px/36px system-ui;
+  text-align:center;width:36px;
+}
+.event-page #app .profile-hero .lc-image {object-fit:contain}
+.event-page #app .profile-hero .lc-track {height:min(84cqw,510px)}
+.event-page #app .profile-hero .lc-card {width:59%}
+.event-page #app .profile-hero .lc-single .lc-card {width:92%}
+.event-page #app .lc-controls {margin-top:18px}
+.event-page #app .lc-action {border-color:var(--rule);color:var(--event-light)}
+/* Reuse the poster carousel's wrapped indices, swipe and keyboard handling. */
+.event-page #gallery {overflow:clip}
+.event-page #gallery .photo-loop {padding:8px 0}
+.event-page #gallery .lc-track {height:clamp(210px,31cqw,390px)}
+.event-page #gallery .lc-card {
+  transform-origin:center;
+  transition:transform .4s ease,width .4s ease;
+  width:25%;
+  box-shadow:none;
+}
+.event-page #gallery .lc-card[data-slot="1"] {transform:translateX(43%) scale(.79)}
+.event-page #gallery .lc-card[data-slot="-1"] {transform:translateX(-143%) scale(.79)}
+.event-page #gallery .lc-card[data-slot="2"] {transform:translateX(115%) scale(.58)}
+.event-page #gallery .lc-card[data-slot="-2"] {transform:translateX(-215%) scale(.58)}
+.event-page #gallery .photo-loop[data-size="3"] .lc-card {width:37%}
+.event-page #gallery .photo-loop[data-size="2"] .lc-card {width:49%;left:27%}
+.event-page #gallery .photo-loop[data-size="1"] .lc-card {width:min(100%,620px)}
+.event-page #gallery .photo-loop[data-size="4"] .lc-card {width:29%;left:39%}
+.event-page #gallery .lc-card[data-slot="0"] .lc-image {object-fit:contain}
+.event-page #gallery .photo-description {text-align:center;margin:10px auto;font-size:15px}
+@media(max-width:780px) {
+  .event-page #app.profile .profile-hero,.event-page #app .event-columns {grid-template-columns:minmax(0,1fr);gap:0}
+  .event-page #app .profile-hero {margin-top:0}
+  .event-page #app .profile-hero h1 {font-size:clamp(36px,10vw,60px)}
+  .event-page #app .profile-hero .lc-stage {max-width:480px;justify-self:center}
+  .event-page #gallery .photo-loop:not([data-size="1"]) .lc-card {width:62%;left:50%}
+  .event-page #gallery .lc-track {height:66cqw}
+  .event-page #gallery .lc-card:is([data-slot="-2"],[data-slot="2"]) {visibility:hidden}
+  .event-page #gallery .photo-loop[data-size="2"] .lc-card {left:36%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .event-page #gallery .lc-card {transition:none}
+}

@@ -1,4 +1,4 @@
-function eventPosters(event){
+function eventPosters(event, {galleryOnly=false}={}){
   const site=window.SHRI;
   const categories=site.eventCategories(event);
   const web = value => /^https?:\/\/[^\s]+$/i.test(value || '');
@@ -10,18 +10,18 @@ function eventPosters(event){
     seen.add(src);
     media.push({src,title,topic,category:event.category,meta:'View full image ↗'});
   }
-  if(event.image&&!event.image.startsWith('data:'))addPoster(event.image,event.title,category?.title||'Event');
+  if(!galleryOnly&&event.image&&!event.image.startsWith('data:'))addPoster(event.image,event.title,category?.title||'Event');
   for(const item of event.gallery||[]){
     const url=typeof item==='string'?item:item?.image||item?.url;
     if(web(url)||/^\/assets\/images\/[\w-]+\.(jpg|webp)$/.test(url)||/^\/media\/[a-f0-9-]+\.jpg$/.test(url||''))
       addPoster(url,item.caption||event.title,'Gallery');
   }
-  if(!media.length)addPoster(category?.image||site.art(event.category),event.title,category?.title||'Event');
+  if(!galleryOnly&&!media.length)addPoster(category?.image||site.art(event.category),event.title,category?.title||'Event');
   return media;
 }
 
 // Keep only the centre poster and its nearest neighbours in the DOM.
-function posterStage(items, {label, autoplay=false, onOpen}) {
+function posterStage(items, {label, autoplay=false, onChange, onOpen}) {
   const make=(tag,cls,text)=>{
     const el=document.createElement(tag);
     el.className=cls;
@@ -76,6 +76,7 @@ function posterStage(items, {label, autoplay=false, onOpen}) {
       card.setAttribute('aria-label',(offset?'Show ':onOpen?'Enlarge ':'Open ')+items[i].title+' · '+items[i].meta);
     }
     for(const [i,card] of cards)if(!visible.has(i)){card.remove();cards.delete(i)}
+    onChange?.(items[current]);
     counter.textContent=String(current+1).padStart(2,'0')+' / '+String(count).padStart(2,'0');
     schedule();
   }
