@@ -13,7 +13,9 @@ const STYLE=['background','color','padding','borderRadius','textAlign','objectPo
 const originalText=new WeakMap(),originalImage=new WeakMap();
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 let ready=false;
-const inRoot=n=>n&&n.closest&&n.closest('#live-root');
+const eventPage=PAGEFILE==='event-detail.html'&&!!qs.get('id');
+const canonical=n=>eventPage&&(n?.id==='app'||n?.closest?.('#app .profile-hero,#app .profile-nav,#app .event-columns,#app .lc-inline-controls'));
+const inRoot=n=>n&&n.closest&&(n.closest('#live-root,.lc-inline-dialog,.lc-inline-controls')||(eventPage&&document.body.classList.contains('live-editing')&&n.closest('#app')));
 let L={rev:0,pages:{}},slice={items:{},order:{}},admin=false,editing=false,model=null,busy=false,cur=null;
 
 /* ---------- stable keys ---------- */
@@ -56,14 +58,14 @@ function applyItem(el,it){it=it||{};const had=el.dataset.liveSet==='1';if(!had&&
  if(it.t===undefined&&originalText.has(el)){el.textContent=originalText.get(el);originalText.delete(el)}
  if(it.t!==undefined&&(!el.children.length||el.querySelector('.fx-w'))&&el.textContent!==it.t)el.textContent=it.t}
 function applyOrders(){const orders=slice.order;if(!Object.keys(orders).length)return;
- const cands=$$('body,main,main *,header,header *,footer,footer *').filter(e=>e.children.length>1&&!inRoot(e));cands.forEach(e=>{keyOf(e);[...e.children].forEach(keyOf)});
+ const cands=$$('body,main,main *,header,header *,footer,footer *').filter(e=>e.children.length>1&&!inRoot(e)&&!canonical(e)&&!(eventPage&&e.id==='app'));cands.forEach(e=>{keyOf(e);[...e.children].forEach(keyOf)});
  for(const e of cands){const list=orders[keys.get(e)];if(!list)continue;
   const map=new Map([...e.children].map(c=>[keys.get(c),c])),matched=list.map(k=>map.get(k)).filter(Boolean);
   if(matched.length<2)continue;const now=[...e.children].filter(c=>matched.includes(c));if(now.every((c,i)=>c===matched[i]))continue;
   const mark=document.createComment('');e.insertBefore(mark,now[0]);matched.forEach(c=>e.insertBefore(c,mark));mark.remove()}}
 let pending=false;
 function refresh(){pending=false;if(!ready)return;
- $$(BLOCKS+','+TEXTS).forEach(el=>{if(inRoot(el)||el.dataset.liveSeen)return;el.dataset.liveSeen='1';applyItem(el,slice.items[keyOf(el)])});
+ $$(BLOCKS+','+TEXTS).forEach(el=>{if(inRoot(el)||canonical(el)||el.dataset.liveSeen)return;el.dataset.liveSeen='1';applyItem(el,slice.items[keyOf(el)])});
  applyOrders();blocksCache=null}
 new MutationObserver(ms=>{if(ms.every(m=>inRoot(m.target)))return;if(!pending){pending=true;requestAnimationFrame(refresh)}}).observe(document.documentElement,{childList:true,subtree:true});
 
@@ -115,7 +117,7 @@ function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 async function imageFile(file){const img=await createImageBitmap(file),ratio=Math.min(1,1800/Math.max(img.width,img.height)),cv=document.createElement('canvas');
  cv.width=Math.max(1,Math.round(img.width*ratio));cv.height=Math.max(1,Math.round(img.height*ratio));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);img.close();
  return (await api('upload',{image:cv.toDataURL('image/jpeg',.85).split(',')[1]})).url}
-function eventEditor(id,block){location.assign('/admin/?event='+encodeURIComponent(id||'new')+(block?'&block='+encodeURIComponent(block):''))}
+function eventEditor(id,block){if(eventPage&&id===qs.get('id')&&window.LCInlineEvent?.isActive()){window.LCInlineEvent.edit(block);return}location.assign('/admin/?event='+encodeURIComponent(id||'new')+(block?'&block='+encodeURIComponent(block):''))}
 async function openRecord(r){if(r.group==='events'){eventEditor(r.id);return}await ensureModel();const fresh=!r.id;
  const row=fresh?(r.group==='categories'?{color:'#36adc2',position:50,glyph:'✦'}:{category:document.body.dataset.edition||model.content.categories[0].id,draft:true}):model.content[r.group].find(x=>x.id===r.id);if(!row)return toast('This record is not in the publishing desk.',true);
  const d=$('#live-drawer');d.replaceChildren();d.hidden=false;
@@ -188,7 +190,7 @@ function openAdjust(el){pushUndo();const p=$('#live-pop');p.replaceChildren();p.
 /* ---------- hover toolbar ---------- */
 const ICON={edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',rename:'M4 7V4h16v3M9 20h6M12 4v16',move:'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',resize:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',adjust:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',hide:'M17.9 17.9A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.9 9.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22',show:'M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'};
 const icon=n=>'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICON[n]+'"/></svg>';
-let blocksCache=null;const blocks=()=>blocksCache||(blocksCache=$$(BLOCKS).filter(e=>!inRoot(e)&&e.offsetWidth>24&&e.offsetHeight>16&&getComputedStyle(e).visibility!=='hidden'));
+let blocksCache=null;const blocks=()=>blocksCache||(blocksCache=$$(BLOCKS).filter(e=>!inRoot(e)&&!canonical(e)&&e.offsetWidth>24&&e.offsetHeight>16&&getComputedStyle(e).visibility!=='hidden'));
 function labelOf(b){const r=recOf(b);if(r){const row=(window.SHRI?.[r.group]||[]).find(x=>x.id===r.id);return {categories:'Category',footers:'Footer',events:'Event',news:'News',orgs:'Organization',competitions:'Competition',talent:'Talent',aspire:'Aspire',sponsors:'Sponsor'}[r.group]+(row?' · '+String(row.name||row.title).slice(0,26):'')}
  return (sig(b).split(/[.#]/).pop()||'Block').replace(/[-_]/g,' ').slice(0,28)}
 function place(){const bar=$('#live-bar'),grip=$('#live-grip');if(!bar||!grip)return;if(!cur||!cur.isConnected){bar.hidden=grip.hidden=true;cur=null;return}
@@ -206,7 +208,7 @@ function probe(){raf=0;if(busy||!editing||!$('#live-pop').hidden)return;
  if(cur){const r=cur.getBoundingClientRect(),m=26;if(mx>=r.left-m&&mx<=r.right+m&&my>=r.top-40&&my<=r.bottom+m)return}
  let best=null,area=1e12;for(const b of blocks()){const r=b.getBoundingClientRect(),m=16;if(mx>=r.left-m&&mx<=r.right+m&&my>=r.top-m&&my<=r.bottom+m){const a=r.width*r.height;if(a<area){area=a;best=b}}}
  if(best)select(best);else if(cur)select(null)}
-document.addEventListener('pointermove',e=>{if(!editing||inRoot(e.target))return;mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(probe)},{passive:true});
+document.addEventListener('pointermove',e=>{if(!editing)return;if(inRoot(e.target)){if(eventPage&&e.target.closest?.('#app')&&cur)select(null);return}mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(probe)},{passive:true});
 addEventListener('scroll',()=>{if(editing&&cur)place()},{passive:true});addEventListener('resize',()=>{blocksCache=null;place()});
 
 async function openContentMenu(){await ensureModel();const d=$('#live-drawer');d.hidden=false;d.replaceChildren();const h=mk('h2','','Add content');const close=mk('button','','Close');close.onclick=()=>d.hidden=true;d.append(h,close);for(const [group,label] of [['events','Event'],['news','News or article'],['competitions','Opportunity'],['orgs','Organization'],['sponsors','Sponsorship'],['talent','Talent'],['aspire','Creative showcase']]){const b=mk('button','live-primary','Add '+label);b.onclick=()=>openRecord({group}).catch(e=>toast(e.message,true));d.append(b)}}
@@ -218,14 +220,14 @@ const load=()=>{const c=select.value,rows=model.content.events.filter(e=>c==='al
 function status(t){const s=$('#live-status');if(s)s.textContent=t}
 function toast(t,bad){const x=mk('div','live-toast'+(bad?' bad':''),t);$('#live-root').append(x);setTimeout(()=>x.remove(),4200)}
 const $=s=>document.querySelector(s);
-function setEditing(on){editing=on;sessionStorage.setItem('shriLiveEdit',on?'1':'0');document.body.classList.toggle('live-editing',on);$('#live-toggle').setAttribute('aria-pressed',on);
- $('#live-toggle span').textContent=on?'Editing':'Edit site';if(!on){select(null);$('#live-pop').hidden=true;$('#live-drawer').hidden=true}else status('Hover near any block')}
+function setEditing(on){if(!on&&eventPage&&window.LCInlineEvent?.isActive()&&!window.LCInlineEvent.stop())return;editing=on;blocksCache=null;sessionStorage.setItem('shriLiveEdit',on?'1':'0');document.body.classList.toggle('live-editing',on);$('#live-toggle').setAttribute('aria-pressed',on);
+ $('#live-toggle span').textContent=on?'Editing':'Edit site';if(!on){select(null);$('#live-pop').hidden=true;$('#live-drawer').hidden=true}else {status(eventPage?'Edit event cards or use + to add content':'Hover near any block');if(eventPage)window.LCInlineEvent?.start({api,upload:imageFile,error:e=>toast(e,true)})}}
 function buildUI(){const root=mk('div');root.id='live-root';
  root.innerHTML='<div id="live-dock" role="toolbar" aria-label="Site editor"><button id="live-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+ICON.edit+'"/></svg><span>Edit site</span></button><button id="live-undo" type="button">Undo</button><button id="live-reset" type="button">Reset page</button><button id="live-add-event" type="button">Add event</button><button id="live-order-events" type="button">Order events</button><button id="live-add-content" type="button">Add content</button><button id="live-calendar" type="button">Calendar settings</button><a href="/admin" target="_blank" rel="noopener">Desk</a><button id="live-out" type="button">Sign out</button><em id="live-status" role="status"></em></div><div id="live-bar" hidden></div><button id="live-grip" hidden type="button" title="Drag to resize (Shift keeps proportions, double-click resets)" aria-label="Resize"></button><div id="live-pop" hidden></div><aside id="live-drawer" hidden></aside>';
  document.body.append(root);
  if(PAGEFILE==='event-detail.html'&&qs.get('id')){
   const edit=mk('button','live-primary','Edit event content');
-  edit.type='button';edit.onclick=()=>eventEditor(qs.get('id'));
+  edit.type='button';edit.onclick=()=>{if(!editing)setEditing(true);else if(window.LCInlineEvent?.isActive())window.LCInlineEvent.edit();else window.LCInlineEvent?.start({api,upload:imageFile,error:e=>toast(e,true)})};
   $('#live-dock').insertBefore(edit,$('#live-add-event'));
  }
  $('#live-grip').innerHTML=icon('resize');
@@ -235,7 +237,7 @@ function buildUI(){const root=mk('div');root.id='live-root';
  }
  $('#live-order-events').onclick=()=>openEventOrder().catch(e=>toast(e.message,true));
  $('#live-add-content').onclick=()=>openContentMenu().catch(e=>toast(e.message,true));
- $('#live-out').onclick=async()=>{await api('logout',{});sessionStorage.removeItem('shriLiveEdit');location.reload()};
+ $('#live-out').onclick=async()=>{if(eventPage&&window.LCInlineEvent?.isDirty()&&!window.LCInlineEvent.stop())return;await api('logout',{});sessionStorage.removeItem('shriLiveEdit');location.reload()};
  $('#live-undo').onclick=async()=>{const u=JSON.parse(sessionStorage.getItem('shriLiveUndo:'+PAGE)||'[]');if(!u.length)return toast('Nothing to undo on this page.');slice=JSON.parse(u.pop());sessionStorage.setItem('shriLiveUndo:'+PAGE,JSON.stringify(u));if(await saveSlice(true))location.reload()};
  $('#live-reset').onclick=async()=>{if(!confirm('Remove every layout change on this page?'))return;pushUndo();slice={items:{},order:{}};if(await saveSlice(true))location.reload()};
  const bar=$('#live-bar');

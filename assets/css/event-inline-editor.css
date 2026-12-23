@@ -1,0 +1,69 @@
+/* Controls are inserted only after administrator sign-in and edit mode. */
+.event-page #app .lc-inline-controls {
+  font:600 13px/1.3 system-ui,sans-serif; color:#f5faf7; text-transform:none;
+  letter-spacing:normal; display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+}
+.event-page #app .lc-inline-controls button,.lc-inline-dialog button {
+  min-height:36px; padding:7px 11px; border:1px solid #ffffff38; border-radius:6px;
+  background:#263c36;color:#f7faf8;cursor:pointer;font:600 13px/1.3 system-ui,sans-serif;
+}
+.event-page #app .lc-inline-controls button:disabled {opacity:.4;cursor:default}
+.event-page #app .lc-inline-controls button:focus-visible,.lc-inline-dialog button:focus-visible {
+  outline:2px solid var(--sm-accent,#b0e591);outline-offset:2px
+}
+.event-page #app .lc-inline-top {
+  position:sticky;top:0;z-index:8;padding:12px 14px;border:1px solid #94c6a76b;
+  border-radius:9px;background:#102720;box-shadow:0 8px 24px #0006;margin-top:16px
+}
+.event-page #app .lc-inline-top .lc-event-status {flex:1;min-width:110px;color:#d6ebda}
+.event-page #app .lc-inline-top .lc-event-save,.lc-inline-dialog .lc-inline-apply {
+  background:#d3f4ad;color:#112719;border-color:#d3f4ad
+}
+.event-page #app .lc-inline-managed {position:relative;outline:1px dashed #b7efba9c;outline-offset:5px}
+.event-page #app .profile-hero .lc-inline-header-tools {grid-column:1/-1;align-self:start;justify-content:flex-end}
+.event-page.live-editing #app .event-columns {row-gap:18px}
+.event-page #app .event-content-block.lc-inline-managed {padding:14px 12px 34px;overflow:visible}
+.event-page #app .lc-inline-card-tools {margin-bottom:14px;gap:5px}
+.event-page #app .lc-inline-card-tools button {min-height:32px;padding:6px 9px}
+.event-page #app .lc-inline-card-tools button[draggable] {cursor:grab}
+.event-page #app .lc-inline-card-tools button[draggable]:active {cursor:grabbing}
+.event-page #app button.lc-inline-plus {
+ position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);z-index:2;width:35px;height:35px;
+ border:2px solid #dcf1dd;border-radius:50%;background:#244c38;color:#fff;font:700 23px/1 system-ui;justify-content:center;padding:0
+}
+.event-page #app button.lc-inline-width-handle {
+  position:absolute;right:-5px;bottom:3px;z-index:2;cursor:ew-resize;touch-action:none;
+  min-height:28px;padding:3px 8px;background:#254e3a;border:1px solid #ace7b6;border-radius:4px
+}
+.event-page #app .lc-inline-bottom {justify-content:center;border:1px dashed #b7efba9c;padding:15px;border-radius:8px;margin:26px 0}
+.event-page #app .lc-inline-bottom > button:first-child {background:#244c38;border:1px solid #a0d7ae;min-height:44px}
+.lc-inline-dialog {
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(620px,calc(100% - 24px));max-width:unset;
+  max-height:86dvh;overflow:auto;border:1px solid #527967;border-radius:13px;padding:22px;
+  background:#132820;color:#f5faf7;z-index:99999;font:14px/1.45 system-ui,sans-serif;
+}
+.lc-inline-dialog::backdrop {background:#030b08b8}
+.lc-inline-dialog * {box-sizing:border-box}
+.lc-inline-dialog h2 {font-size:22px;margin:0}
+.lc-inline-dialog h3 {font-size:15px;margin:18px 0 8px}
+.lc-inline-dialog-head {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.lc-inline-dialog label {display:grid;gap:5px;margin:10px 0;font-weight:600;color:#e0f0e3}
+.lc-inline-dialog input,.lc-inline-dialog select,.lc-inline-dialog textarea {
+  border:1px solid #6b8a7a;background:#0b1c15;color:#f5faf7;padding:9px;border-radius:6px;
+  font:14px/1.4 system-ui,sans-serif;max-width:100%;min-width:0;width:100%
+}
+.lc-inline-dialog input[type=checkbox] {width:auto;justify-self:start}
+.lc-inline-dialog textarea {min-height:80px;resize:vertical}
+.lc-inline-picker {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lc-inline-picker button {text-align:left;min-height:44px;white-space:normal}
+.lc-inline-actions {display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:-22px;background:#132820;padding:12px 0}
+.lc-inline-error {color:#ffe3a2;min-height:18px}
+.lc-inline-row {border:1px solid #446452;border-radius:8px;padding:10px;margin:10px 0}
+@media(max-width:780px){
+  .event-page #app .lc-inline-top {position:relative;top:auto}
+  .event-page #app .lc-inline-width-handle {display:none}
+  .event-page #app .event-content-block.lc-inline-managed {padding:12px 8px 30px}
+  .lc-inline-dialog {padding:14px;max-height:90dvh}
+  .lc-inline-dialog .lc-inline-actions {bottom:-14px}
+  .lc-inline-picker {grid-template-columns:minmax(0,1fr)}
+}

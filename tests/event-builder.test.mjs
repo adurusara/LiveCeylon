@@ -95,3 +95,59 @@ test('render all six themes with no media/date, optional blocks, order and full 
   assert.equal(stage.all().find(e=>e.dataset.slot===0).firstChild.src,'https://example.test/two.jpg');
  }
 });
+
+// Exercise the same event renderer and inline controller with simulated DOM
+// events and an authenticated desk response; no production data is touched.
+test('inline editor adds, edits, moves, resizes, hides and saves cards in place',async()=>{
+ class UI extends El {
+  constructor(tag){super(tag);this.listeners={};this.value='';this.checked=false}
+  prepend(...els){this.children.unshift(...els);for(const e of els)e.parent=this}
+  before(e){this.parent.children.splice(this.parent.children.indexOf(this),0,e);e.parent=this.parent}
+  after(e){this.parent.children.splice(this.parent.children.indexOf(this)+1,0,e);e.parent=this.parent}
+  matches(s){return s==='[data-event-block]'?!!this.dataset.eventBlock:s.startsWith('.')?this.className?.split(' ').includes(s.slice(1)):this.tag===s}
+  querySelectorAll(s){if(s.includes(' > ')){const [p,c]=s.split(' > ');return this.all().filter(e=>e.matches(p)).flatMap(e=>e.children.filter(x=>x.matches(c)))}return this.all().filter(e=>e!==this&&e.matches(s))}
+  querySelector(s){return this.querySelectorAll(s)[0]}
+  addEventListener(k,fn){this.listeners[k]=fn}
+  close(){super.close();this.listeners.close?.()}
+ }
+ const host=new UI('main'),body=new UI('body');body.append(host);
+ const event={id:'fixture',title:'Event',category:initial.content.categories[0].id,eventBlocks:[block('one','card',{text:'First'}),block('two','card',{text:'Second'})]};
+ const site={...initial.content,events:[event],eventCategories:e=>initial.content.categories.filter(c=>c.id===e.category),art:()=>'/fallback'};
+ const document={body,getElementById:()=>host,querySelector:()=>({}),createElement:t=>new UI(t),createTextNode:t=>Object.assign(new UI('#text'),{textContent:t})};
+ let saved,reloaded=false,deskCalls=0;
+ const window={SHRI:site,scrollY:0,scrollTo(){},addEventListener(){},alert(){}};
+ const ctx=vm.createContext({window,document,location:{search:'?id=fixture',reload:()=>reloaded=true},URLSearchParams,URL,matchMedia:()=>({matches:true}),setTimeout,clearTimeout,eventAudienceLabels:()=>[],structuredClone,confirm:()=>true,crypto:{randomUUID:()=> 'new-card'}});
+ for(const name of ['event-blocks','poster-stage','event-guide','event-inline-editor'])vm.runInContext(fs.readFileSync(new URL('../assets/js/'+name+'.js',import.meta.url),'utf8'),ctx);
+ const buttons=(root,text)=>root.all().find(e=>e.tag==='button'&&e.textContent===text);
+ const card=id=>host.all().find(e=>e.dataset.eventBlock===id);
+ const order=()=>host.all().filter(e=>e.dataset.eventBlock).map(e=>e.dataset.eventBlock);
+ assert.equal(buttons(host,'Save event'),undefined);
+ await window.LCInlineEvent.start({api:async(route,payload)=>{if(route==='desk'){deskCalls++;return {revision:9,content:{events:[event],categories:site.categories}}}saved=payload;return {revision:10}},error:message=>assert.fail(message)});
+ assert.equal(deskCalls,1);
+ assert.deepEqual(order(),['one','two']);
+ buttons(card('one'),'+').onclick();
+ buttons(body,'+ Information card').onclick();
+ const dialog=body.all().find(e=>e.className==='lc-inline-dialog');
+ const field=(label)=>dialog.all().find(e=>e.tag==='label'&&e.textContent===label).children[0];
+ field('Section heading').value='New card';
+ field('Text (optional; **bold** supported)').value='Added in place';
+ dialog.querySelector('form').listeners.submit({preventDefault(){}});
+ assert.deepEqual(order(),['one','new-card','two']);
+ assert.equal(saved,undefined);
+ const action=(id,label)=>card(id).all().find(e=>e['aria-label']===label);
+ action('new-card','Move card up').onclick();
+ assert.deepEqual(order(),['new-card','one','two']);
+ action('new-card','Toggle half or full width').onclick();
+ assert.ok(card('new-card').className.includes('block-full'));
+ buttons(card('one'),'Hide').onclick();
+ assert.deepEqual(order(),['new-card','two']);
+ assert.equal(window.LCInlineEvent.isDirty(),true);
+ await buttons(host,'Save event').onclick();
+ assert.equal(saved.revision,9);
+ assert.equal(saved.id,event.id);
+ assert.equal(saved.record.eventBlocks.find(b=>b.id==='one').hidden,true);
+ assert.equal(saved.record.eventBlocks.find(b=>b.id==='new-card').text,'Added in place');
+ assert.equal(saved.record.eventBlocks[0].width,'full');
+ assert.equal(reloaded,true);
+ assert.deepEqual(event.eventBlocks.map(b=>b.id),['one','two']);
+});
