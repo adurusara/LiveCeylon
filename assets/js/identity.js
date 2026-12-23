@@ -27,7 +27,7 @@
  const mark=make('div','','site-signature'),word=make('span',edition?.title||'LiveCeylon');mark.setAttribute('aria-hidden','true');mark.append(word);
  const grid=make('div','','footer-directory'),about=make('div','','footer-about');
  about.append(link('LiveCeylon · Sri Lanka',home),make('p',info.description||edition?.desc||''));
- const browse=edition?[['Overview',''],['Events','events'],['News and Articles','news'],['Calendar','calendar'],['Organizations','organizations']].map(([name,tab])=>link(name,pages+edition.id+'.html'+(tab?'?tab='+tab:''))):site.categories.map(c=>link(c.title,pages+c.id+'.html'));
+ const browse=edition?[['Overview',''],['Events','events'],['News and Articles','news'],['Calendar','calendar'],['Organizations','organizations']].map(([name,tab])=>link(name,pages+site.categoryPath(edition.id,tab))):site.categories.map(c=>link(c.title,pages+site.categoryPath(c.id)));
  grid.append(about,group(edition?edition.title:'Categories',browse),group('LiveCeylon',[link('About us',pages+'about.html'),link('Event calendar',pages+'calendar.html'),link('News and Articles',pages+'newswire.html')]));
  grid.append(group('Explore',[link('Event catalogue',pages+'event-catalog.html'),link('Opportunities',pages+'opportunities.html'),link('Creative showcase',pages+'aspire.html')]),
    group('For organisers',[link('Organization directory',pages+'organizations.html'),link('Sponsorship briefs',pages+'sponsors.html')]));

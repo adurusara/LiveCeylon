@@ -24,7 +24,7 @@
    const panel=el('nav','lm-menu');panel.id='lm-event-menu';panel.hidden=true;panel.setAttribute('aria-label','Explore events');
    function column(title,links){const box=el('div','lm-menu-column');box.append(el('strong','',title),...links);return box}
    const routes=[['All events','event-catalog.html'],['This week','event-catalog.html?range=week'],['This month','event-catalog.html?range=month'],['Event calendar','calendar.html']];
-   const sections=site.categories.map(c=>link(c.title,pages+c.id+'.html'));
+   const sections=site.categories.map(c=>link(c.title,pages+site.categoryPath(c.id)));
    sections.push(link('All categories',pages+'categories.html'));
    panel.append(column('Discover',routes.map(([n,u])=>link(n,pages+u))),column('Editions',sections));
    if(featured.length)panel.append(column('Event spotlight',featured.slice(0,3).map(e=>{

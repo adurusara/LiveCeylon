@@ -1,5 +1,6 @@
 import {audienceFields, validateAudience} from './lib/audience.mjs';
 import {addExplore} from './lib/explore-26.mjs';
+import {importRemoteImage} from './lib/image-import.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +28,11 @@ function normalizeState(state){
  addExplore(state);
  state.content.calendarSettings??=structuredClone(seed.calendarSettings);
  state.content.footers??=structuredClone(seed.footers);
+ if(state.content.categories.length!==6){
+  const home=state.content.pages.find(p=>p.id==='index'),catalog=state.content.pages.find(p=>p.id==='categories');
+  if(home?.text8==='Everything worth doing, across six categories.')home.text8='Everything worth doing, across our categories.';
+  if(catalog?.text1==='Six ways to explore what’s happening.')catalog.text1='Explore what’s happening across our categories.';
+ }
  state.layout??={rev:0,pages:{}};state.eventOrder??={};
  const pages=state.content.pages,about=pages.find(x=>x.id==='about'),services=pages.find(x=>x.id==='services'),op=pages.find(x=>x.id==='competitions');
  if(about&&services){for(const [k,v] of Object.entries(services))if(k.startsWith('text'))about['service'+k[0].toUpperCase()+k.slice(1)]??=v;state.content.pages=pages.filter(x=>x!==services);}
@@ -153,6 +159,10 @@ function clean(group,input,existing){
  }
  if(group==='events')validateAudience(record,fail);
  if(!(record.name||record.title))fail(400,'A title or name is required.');
+ if(group==='categories'){
+  if(record.title.length>90)fail(400,'Category name is too long.');
+  if(state.content.categories.some(c=>c.id!==existing?.id&&c.title.trim().toLowerCase()===record.title.toLowerCase()))fail(400,'A category with this name already exists.');
+ }
  if((group==='news'||(group==='events'&&(record.date||record.endDate||existing?.date!=='')))&&!/^\d{4}-\d\d-\d\d$/.test(record.date))fail(400,'Please enter a date.');
  if(['events','news','orgs','competitions'].includes(group)&&!state.content.categories.some(c=>c.id===(group==='events'?record.category:record.cat)))fail(400,'Choose a category.');
  if(group==='events' && record.endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(record.endDate) || record.endDate<record.date))fail(400,'End date must be on or after the start date.');
@@ -252,6 +262,13 @@ http.createServer(async(req,res)=>{
     res.setHeader('Set-Cookie','shri_admin='+id+'; Path=/; HttpOnly; SameSite=Strict'+(process.env.SECURE_COOKIE==='1'?'; Secure':''));return send(200,{ok:true});
    }
    if(route==='/api/logout'){sessions.delete(token);res.setHeader('Set-Cookie','shri_admin=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict'+(process.env.SECURE_COOKIE==='1'?'; Secure':''));return send(200,{ok:true})}
+   if(route==='/api/import-image'){
+    const imported=await importRemoteImage(input.url);
+    const name=randomUUID()+'.jpg',url='/media/'+name;
+    fs.writeFileSync(path.join(store,'media',name),imported.bytes,{flag:'wx'});
+    persist({...state,mediaAssets:[...(state.mediaAssets||[]),{id:name,url,sourceUrl:imported.sourceURL,sourceFormat:imported.sourceFormat,originalBytes:imported.originalBytes,bytes:imported.bytes.length,width:imported.width,height:imported.height,createdAt:new Date().toISOString()}]});
+    return send(201,{url,width:imported.width,height:imported.height});
+   }
    if(route==='/api/upload'){
     const bytes=Buffer.from(String(input.image),'base64');if(bytes.length<5||bytes.length>2500000||bytes.readUInt16BE(0)!==0xffd8||bytes.readUInt16BE(bytes.length-2)!==0xffd9)fail(400,'Please select a JPEG image.');
     const name=randomUUID()+'.jpg';fs.writeFileSync(path.join(store,'media',name),bytes);return send(201,{url:'/media/'+name});
@@ -315,7 +332,7 @@ http.createServer(async(req,res)=>{
    const rows=state.content[group].slice(),i=rows.findIndex(r=>r.id===input.id);
    if(input.id&&i<0)fail(404,'Record missing.');
    if(route==='/api/delete'){if(fixed.has(group)||i<0)fail(400,'This record is required.');rows.splice(i,1)}
-   else{if(fixed.has(group)&&i<0)fail(400,'Choose an existing page.');const row=clean(group,input.record,rows[i]);if(i<0)rows.push(row);else rows[i]=row}
+   else{if(fixed.has(group)&&group!=='categories'&&i<0)fail(400,'Choose an existing page.');const row=clean(group,input.record,rows[i]);if(i<0)rows.push(row);else rows[i]=row}
    const content={...state.content,[group]:rows};
    if(group==='categories'&&i<0){
     const category=rows.at(-1);
