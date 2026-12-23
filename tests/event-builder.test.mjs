@@ -22,6 +22,7 @@ test('schema accepts all block types and rejects unsafe input',()=>{
 test('legacy sections retained, order and hidden flags preserved',()=>{
  const legacy=schema.defaults({id:'explore-26'});
  assert.equal(legacy.find(b=>b.id==='programme').title,'Completed lectures');
+ assert.equal(schema.defaults({description:'About',programme:'Programme',lineup:'Panel',gallery:[{}]}).find(b=>b.id==='lineup').width,'full');
  const saved=[block('extra','text',{text:'Hello'}),{...legacy[0],hidden:true}];
  const merged=schema.blocks({eventBlocks:saved});
  assert.equal(merged[0].id,'extra');assert.equal(merged[1].hidden,true);

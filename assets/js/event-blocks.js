@@ -21,7 +21,16 @@
  const isWeb = v => typeof v==='string' && /^https?:\/\/[^\s"'<>\\]+$/i.test(v) && (()=>{try{return !!new URL(v).hostname}catch{return false}})();
  const isImage = v => isWeb(v) || typeof v==='string' && /^\/(?:assets\/images\/[\w-]+\.(?:jpg|webp)|media\/[a-f0-9-]+\.jpg)$/i.test(v);
  function defaults(event) {
-  return legacy.map(([id,title,source])=>({id,type:'field',source,title:event.id==='explore-26'&&id==='programme'?'Completed lectures':event.id==='explore-26'&&id==='lineup'?'Lecture panel':title,width:['gallery','contact'].includes(id)?'full':'half',hidden:false}));
+  const result=legacy.map(([id,title,source])=>({id,type:'field',source,title:event.id==='explore-26'&&id==='programme'?'Completed lectures':event.id==='explore-26'&&id==='lineup'?'Lecture panel':title,width:['gallery','contact'].includes(id)?'full':'half',hidden:false}));
+  // Preserve the balanced original layout for older events without a saved
+  // builder layout. An explicitly chosen half width always stays half width.
+  let unpaired=null;
+  for(const b of result.filter(b=>legacyHas(event,b.source))){
+   if(b.width==='full'){if(unpaired)unpaired.width='full';unpaired=null}
+   else unpaired=unpaired?null:b;
+  }
+  if(unpaired)unpaired.width='full';
+  return result;
  }
  function blocks(event) {
   if(!Array.isArray(event.eventBlocks))return defaults(event);
