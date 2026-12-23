@@ -2,7 +2,10 @@
   const site = window.SHRI;
   const host = document.getElementById('app');
   const id = new URLSearchParams(location.search).get('id');
-  const event = site.events.find(row => row.id === id);
+  let viewer;
+  function render(event) {
+  const memory=host.querySelector('.event-memory-section');
+  viewer?.remove();
   function node(tag, text) {
     const element = document.createElement(tag);
     if (text) element.textContent = text;
@@ -43,6 +46,7 @@
   const web = schema.isWeb;
   const media=event.hideHeroImages ? [] : eventPosters(event,{fallback:false});
   const dialog=node('dialog');
+  viewer=dialog;
   dialog.className='lc-viewer';
   dialog.setAttribute('aria-label','Full event image');
   const close=node('button','Close ×'), large=node('img');
@@ -187,4 +191,8 @@
   }
   jump.hidden=jump.childElementCount<2;
   if(!details.childElementCount)details.hidden=true;
+  if(memory)host.append(memory);
+  }
+  window.LCRenderEvent=render;
+  render(site.events.find(row => row.id === id));
 })();
