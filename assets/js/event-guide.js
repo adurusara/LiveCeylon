@@ -39,8 +39,9 @@
   intro.append(categoryNav, node('h1',event.title));
   if (event.type) intro.append(node('h2', event.type));
   if (event.organizer) intro.append(node('p','Organised by ' + event.organizer));
-  const web = value => /^https?:\/\/[^\s]+$/i.test(value || '');
-  const media=eventPosters(event);
+  const schema = globalThis.LCEventBlocks;
+  const web = schema.isWeb;
+  const media=event.hideHeroImages ? [] : eventPosters(event,{fallback:false});
   const dialog=node('dialog');
   dialog.className='lc-viewer';
   dialog.setAttribute('aria-label','Full event image');
@@ -55,10 +56,12 @@
     large.src=item.src;
     dialog.showModal();
   }
-  hero.append(posterStage(media,{label:'Event images',onOpen:enlarge}),intro);
+  if(media.length)hero.append(posterStage(media,{label:'Event images',onOpen:enlarge}));
+  else hero.classList.add('no-event-media');
+  hero.append(intro);
   const formatDate = value => !value ? 'Date to be announced' : new Date(value+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const range = event.endDate && event.endDate !== event.date
-    ? formatDate(event.date)+' – '+formatDate(event.endDate) : formatDate(event.date);
+  const range = event.dateNote || (event.endDate && event.endDate !== event.date
+    ? formatDate(event.date)+' – '+formatDate(event.endDate) : event.date ? formatDate(event.date) : '');
   const facts = node('dl');
   function fact(label,value,detail) {
     if (!value && !detail) return;
@@ -67,14 +70,14 @@
     pair.append(node('dt',label),description);
     facts.append(pair);
   }
-  fact('When',range,event.time);
-  fact('Where',event.location,web(event.mapUrl) ? link('Get directions ↗',event.mapUrl) : null);
-  fact('Who',eventAudienceLabels(event).join(' · '),event.eligibility);
-  intro.append(facts);
-  const action = !archived && web(event.registrationUrl)
-    ? link('Register now ↗',event.registrationUrl) : link('Event details ↓','#overview');
-  action.className='lc-cta';
-  intro.append(action);
+  if(!event.hideEventDate)fact(event.dateLabel||'When',range,event.time);
+  if(!event.hideEventVenue)fact(event.venueLabel||'Where',event.location,web(event.mapUrl) ? link('Get directions ↗',event.mapUrl) : null);
+  if(!event.hideEventAudience)fact(event.audienceLabel||'Who',eventAudienceLabels(event).join(' · '),event.eligibility);
+  if(facts.childElementCount)intro.append(facts);
+  if (!event.hideRegistration && !archived && web(event.registrationUrl)) {
+    const action=link(event.registrationLabel || 'Register now ↗',event.registrationUrl);
+    action.className='lc-cta';intro.append(action);
+  }
   const jump = node('nav');
   jump.className='profile-nav';
   jump.setAttribute('aria-label','On this page');
@@ -82,57 +85,106 @@
   const details = node('div');
   details.className = 'event-columns';
   host.append(details);
-  function section(id, title, parent=details) {
+  function section(block, id) {
     const box = node('section');
     box.id = id;
-    box.className = 'profile-section';
-    box.append(node('h2', title));
-    jump.append(link(title, '#'+id));
-    parent.append(box);
+    box.dataset.eventBlock = block.id;
+    box.dataset.layoutKey = 'event-block-'+block.id;
+    box.className = 'profile-section event-content-block block-'+block.type+(block.width==='full'?' block-full':'');
+    if(block.title && block.type!=='divider'){
+      box.append(node('h2',block.title));
+      jump.append(link(block.title,'#'+id));
+    }
+    details.append(box);
     return box;
   }
-  const overview = section('overview', 'Overview');
-  overview.firstChild.textContent = 'About the event';
-  if (event.description) overview.append(node('p',event.description));
-  if (event.status) overview.append(node('small','Source: '+event.status));
-  if (!event.description && !event.status && !web(event.link)) overview.append(node('p',event.type || event.title));
-  if (web(event.link)) overview.append(link('Organizer’s event page ↗',event.link));
   function lines(text) { return (text || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean) }
-  for (const [field,title] of [['programme','Programme'],['lineup','Performers & speakers'],['admission','Tickets & admission'],['entryNotes','Before you go'],['directions','Getting there'],['documents','Documents'],['editions','Previous editions'],['results','Results'],['sponsorship','Sponsorship']]) {
-    const entries = lines(event[field]);
-    const hasMap = field==='directions' && web(event.mapUrl);
-    if (!entries.length && !hasMap) continue;
-    const heading = event.id === 'explore-26' ? ({programme:'Completed lectures',lineup:'Lecture panel'})[field] : null;
-    const box = section(field,heading || title);
-    for (const entry of entries) {
-      const [label,...rest] = entry.split('|');
-      const detail = rest.join('|').trim();
-      const row = node('p');
-      if (['documents','editions'].includes(field) && web(detail)) row.append(link(label.trim()+' ↗',detail));
-      else if (detail) row.append(node('strong',label.trim()),document.createTextNode(' · '+detail));
-      else row.textContent=entry;
-      box.append(row);
+  // Plain text with optional **bold** and bullet lines, never arbitrary HTML.
+  function rich(box,text) {
+    if(!text)return;
+    for(const line of text.split(/\r?\n/)){
+      if(!line.trim())continue;
+      const p=node('p');
+      for(const [i,part] of line.split(/(\*\*[^*]+\*\*)/).entries()) {
+        if(i%2)p.append(node('strong',part.slice(2,-2)));
+        else p.append(document.createTextNode(part));
+      }
+      box.append(p);
     }
-    if (hasMap) box.append(link('Open venue map ↗',event.mapUrl));
   }
-  // The cover may also be a captioned gallery item. Preserve it here.
-  const photos = eventPosters(event,{galleryOnly:true});
-  if (photos.length) {
-    const box = section('gallery','Gallery',host);
-    box.firstChild.textContent='Event gallery';
-    const caption = node('p');
-    caption.className = 'photo-description';
-    caption.setAttribute('aria-live','polite');
-    const stage = posterStage(photos,{label:'Event gallery',onOpen:enlarge,
-      onChange(item) { caption.textContent = item.title === event.title ? '' : item.title; }
-    });
-    stage.classList.add('photo-loop');
-    stage.dataset.size = Math.min(photos.length,5);
+  function gallery(box,photos) {
+    if(!photos.length)return;
+    box.classList.add('event-gallery-block');
+    const caption=node('p');
+    caption.className='photo-description';caption.setAttribute('aria-live','polite');
+    const stage=posterStage(photos,{label:box.querySelector('h2')?.textContent||'Event gallery',onOpen:enlarge,
+      onChange(item){caption.textContent=item.title===event.title?'':item.title;}});
+    stage.classList.add('photo-loop');stage.dataset.size=Math.min(photos.length,5);
     box.append(stage,caption);
   }
-  if (event.contact) {
-    const contact = section('contact','Contact',host);
-    contact.append(node('p',event.contact));
+  function itemPhoto(src,title){return {src,title:title||event.title,topic:'Gallery',category:event.category,meta:'View full image ↗'}}
+  function legacyBlock(block) {
+    const field=block.source;
+    if(!schema.legacyHas(event,field))return;
+    const id=schema.legacy.find(x=>x[2]===field)[0];
+    const box=section(block,id);
+    if(field==='description'){
+      if(event.description)rich(box,event.description);
+      if(event.status)box.append(node('small','Source: '+event.status));
+      if(web(event.link))box.append(link('Organizer’s event page ↗',event.link));
+    }else if(field==='gallery'){
+      gallery(box,eventPosters(event,{galleryOnly:true}));
+    }else if(field==='contact'){
+      rich(box,event.contact);
+    }else{
+      for(const entry of lines(event[field])){
+        const [label,...rest]=entry.split('|'),detail=rest.join('|').trim();
+        const row=node('p');
+        if(['documents','editions'].includes(field)&&web(detail))row.append(link(label.trim()+' ↗',detail));
+        else if(detail)row.append(node('strong',label.trim()),document.createTextNode(' · '+detail));
+        else row.textContent=entry;
+        box.append(row);
+      }
+      if(field==='directions'&&web(event.mapUrl))box.append(link('Open venue map ↗',event.mapUrl));
+    }
   }
-  jump.hidden = jump.childElementCount < 2;
+  function customBlock(block){
+    const {type,title,text,url}=block,items=block.items||[];
+    if(type!=='divider'&&type!=='heading'&&!text&&!url&&!items.some(i=>i.label||i.value))return;
+    if(type==='heading'&&!title)return;
+    const box=section(block,'event-block-'+block.id);
+    if(type==='divider'){box.append(node('hr'));return}
+    if(type==='heading')return;
+    rich(box,text);
+    if(type==='image'&&schema.isImage(url)){
+      const img=node('img');img.src=url;img.alt=title||event.title;img.loading='lazy';
+      const button=node('button');button.type='button';button.className='event-image-button';
+      button.setAttribute('aria-label','Enlarge '+img.alt);button.append(img);
+      button.onclick=()=>enlarge(itemPhoto(url,img.alt));box.append(button);
+    }else if(type==='gallery'){
+      gallery(box,items.filter(i=>schema.isImage(i.value)).map(i=>itemPhoto(i.value,i.label)));
+    }else if(type==='documents'){
+      const list=node('ul');
+      for(const i of items)if(web(i.value)){const li=node('li');li.append(link(i.label||'Open document',i.value));list.append(li)}
+      box.append(list);
+    }else if(type==='faq'){
+      for(const i of items){if(!i.label&&!i.value)continue;const d=node('details');d.append(node('summary',i.label||'Question'),node('p',i.value));box.append(d)}
+    }else if(type==='table'){
+      const table=node('table');
+      for(const i of items){const tr=node('tr'),th=node('th',i.label);th.scope='row';tr.append(th,node('td',i.value));table.append(tr)}box.append(table);
+    }else if(schema.rows.includes(type)){
+      const list=node('dl');
+      for(const i of items){const pair=node('div');pair.append(node('dt',i.label),node('dd',i.value));list.append(pair)}box.append(list);
+    }
+    if(type!=='image'&&schema.urls.includes(type)&&web(url)){
+      const a=link(type==='button'?(title||'Open link'):type==='video'?'Watch video ↗':'Open map ↗',url);
+      if(type==='button')a.className='lc-cta';box.append(a);
+    }
+  }
+  for(const block of schema.blocks(event)){
+    if(block.hidden)continue;
+    if(block.type==='field')legacyBlock(block);else customBlock(block);
+  }
+  jump.hidden=jump.childElementCount<2;
+  if(!details.childElementCount)details.hidden=true;
 })();

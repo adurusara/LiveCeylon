@@ -106,7 +106,7 @@ async function commitText(el,text){
  if(!originalText.has(el))originalText.set(el,before(el));pushUndo();setItem(el,it=>{it.t=text})}
 const orig=new WeakMap();const before=el=>orig.get(el);
 function renameTarget(b){if(b.matches('img'))return null;if(!b.children.length&&b.textContent.trim()||b.matches('h1,h2,h3,h4')&&b.querySelector('.fx-w'))return b;return [...b.querySelectorAll('h1,h2,h3,.org-name,strong,[data-copy],p,span,a,button')].find(t=>t.textContent.trim()&&(!t.children.length||t.querySelector('.fx-w')))}
-function rename(b){const t=renameTarget(b);if(!t)return toast('Nothing to rename here.',true);orig.set(t,t.textContent.trim());editText(t,txt=>commitText(t,txt))}
+function rename(b){if(PAGEFILE==='event-detail.html'&&b.closest('main')){eventEditor(qs.get('id'),b.closest('[data-event-block]')?.dataset.eventBlock);return}const t=renameTarget(b);if(!t)return toast('Nothing to rename here.',true);orig.set(t,t.textContent.trim());editText(t,txt=>commitText(t,txt))}
 
 /* ---------- record drawer ---------- */
 const guideLabels={endDate:'End date (multi-day events)',eligibility:'Who can attend',documents:'Documents · title | HTTPS link per line',editions:'Previous editions · title | HTTPS link per line',sponsorship:'Sponsorship information',results:'Results and outcomes',registrationUrl:'Registration URL',contact:'Organizer contact details',lineup:'Performers and speakers · one per line',programme:'Programme · time | activity per line',admission:'Admission · tier | price per line',entryNotes:'Entry and accessibility notes · one per line',directions:'Directions to the venue',mapUrl:'Venue map URL'};
@@ -115,7 +115,8 @@ function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 async function imageFile(file){const img=await createImageBitmap(file),ratio=Math.min(1,1800/Math.max(img.width,img.height)),cv=document.createElement('canvas');
  cv.width=Math.max(1,Math.round(img.width*ratio));cv.height=Math.max(1,Math.round(img.height*ratio));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);img.close();
  return (await api('upload',{image:cv.toDataURL('image/jpeg',.85).split(',')[1]})).url}
-async function openRecord(r){await ensureModel();const fresh=!r.id;
+function eventEditor(id,block){location.assign('/admin/?event='+encodeURIComponent(id||'new')+(block?'&block='+encodeURIComponent(block):''))}
+async function openRecord(r){if(r.group==='events'){eventEditor(r.id);return}await ensureModel();const fresh=!r.id;
  const row=fresh?(r.group==='categories'?{color:'#36adc2',position:50,glyph:'✦'}:{category:document.body.dataset.edition||model.content.categories[0].id,draft:true}):model.content[r.group].find(x=>x.id===r.id);if(!row)return toast('This record is not in the publishing desk.',true);
  const d=$('#live-drawer');d.replaceChildren();d.hidden=false;
  const head=mk('div','live-dhead'),close=mk('button','live-x','×');close.type='button';close.setAttribute('aria-label','Close');close.onclick=()=>d.hidden=true;head.append(mk('strong','',row.name||row.title||('Add '+r.group.replace('competitions','opportunity'))),close);d.append(head);
@@ -221,7 +222,13 @@ function setEditing(on){editing=on;sessionStorage.setItem('shriLiveEdit',on?'1':
  $('#live-toggle span').textContent=on?'Editing':'Edit site';if(!on){select(null);$('#live-pop').hidden=true;$('#live-drawer').hidden=true}else status('Hover near any block')}
 function buildUI(){const root=mk('div');root.id='live-root';
  root.innerHTML='<div id="live-dock" role="toolbar" aria-label="Site editor"><button id="live-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+ICON.edit+'"/></svg><span>Edit site</span></button><button id="live-undo" type="button">Undo</button><button id="live-reset" type="button">Reset page</button><button id="live-add-event" type="button">Add event</button><button id="live-order-events" type="button">Order events</button><button id="live-add-content" type="button">Add content</button><button id="live-calendar" type="button">Calendar settings</button><a href="/admin" target="_blank" rel="noopener">Desk</a><button id="live-out" type="button">Sign out</button><em id="live-status" role="status"></em></div><div id="live-bar" hidden></div><button id="live-grip" hidden type="button" title="Drag to resize (Shift keeps proportions, double-click resets)" aria-label="Resize"></button><div id="live-pop" hidden></div><aside id="live-drawer" hidden></aside>';
- document.body.append(root);$('#live-grip').innerHTML=icon('resize');
+ document.body.append(root);
+ if(PAGEFILE==='event-detail.html'&&qs.get('id')){
+  const edit=mk('button','live-primary','Edit event content');
+  edit.type='button';edit.onclick=()=>eventEditor(qs.get('id'));
+  $('#live-dock').insertBefore(edit,$('#live-add-event'));
+ }
+ $('#live-grip').innerHTML=icon('resize');
  $('#live-toggle').onclick=()=>setEditing(!editing);
  for(const [selector,record] of [['#live-add-event',{group:'events'}],['#live-calendar',{group:'calendarSettings',id:'calendar'}]]){
   $(selector).onclick=()=>openRecord(record).catch(e=>toast(e.message,true));
@@ -241,7 +248,7 @@ function buildUI(){const root=mk('div');root.id='live-root';
  $('#live-grip').addEventListener('pointerdown',e=>{if(cur){e.preventDefault();startResize(cur,e)}});
  $('#live-grip').addEventListener('dblclick',()=>{if(!cur)return;pushUndo();const el=cur;setItem(el,i=>{delete i.w;delete i.h});el.style.width=el.style.minHeight='';place()});
  document.addEventListener('pointerdown',e=>{const p=$('#live-pop');if(!p.hidden&&!e.target.closest('#live-pop,#live-bar'))p.hidden=true},true);
- document.addEventListener('dblclick',e=>{if(!editing||inRoot(e.target))return;const t=e.target.closest('h1,h2,h3,h4,p,strong,[data-copy]');if(t&&!t.isContentEditable&&t.closest('main')){orig.set(t,t.textContent.trim());editText(t,x=>commitText(t,x))}});
+ document.addEventListener('dblclick',e=>{if(!editing||inRoot(e.target))return;const t=e.target.closest('h1,h2,h3,h4,p,strong,[data-copy]');if(t&&!t.isContentEditable&&t.closest('main')){if(PAGEFILE==='event-detail.html'){eventEditor(qs.get('id'),t.closest('[data-event-block]')?.dataset.eventBlock);return}orig.set(t,t.textContent.trim());editText(t,x=>commitText(t,x))}});
  document.addEventListener('click',e=>{if(!editing||inRoot(e.target)||e.altKey)return;if(e.target.isContentEditable)return;const a=e.target.closest('a,button,[data-ev],[onclick],select,label');
   if(a){e.preventDefault();e.stopPropagation()}{const direct=e.target.closest(BLOCKS);if(direct){select(direct);return}const x=e.clientX,y=e.clientY;let best=null,area=1e12;for(const b of blocks()){const r=b.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&r.width*r.height<area){area=r.width*r.height;best=b}}if(best)select(best)}},true);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy){$('#live-pop').hidden=true;$('#live-drawer').hidden=true}});
