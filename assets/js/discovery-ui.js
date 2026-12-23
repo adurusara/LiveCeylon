@@ -9,7 +9,7 @@
  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Colombo'});
  const upcoming=site.events.filter(e=>(e.endDate||e.date)>=today).sort((a,b)=>a.date.localeCompare(b.date));
  const ordered=shriUpcomingFirst(site.events);
- const featured=[...ordered.filter(e=>e.featured),...ordered.filter(e=>!e.featured)].slice(0,5);
+ const featured=[...ordered.filter(e=>e.featured),...ordered.filter(e=>!e.featured)];
  const date=e=>!e.date?'Date TBA':new Date(e.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
  const eventURL=e=>pages+'event-detail.html?id='+encodeURIComponent(e.id);
  const photo=e=>e.image||site.art(e.category);
@@ -46,28 +46,16 @@
  }
  const image=fallback||document.querySelector('.discover-hero-photo');
  if(!image||!featured.length)return;
- const stage=el('section','lm-deck');stage.setAttribute('aria-label','Featured event posters');
- const poster=link('','#'),controls=el('div','lm-deck-controls'),label=el('span'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const buttons=(name,action)=>{const b=el('button','',name);b.type='button';b.onclick=action;controls.append(b);return b};
- let index=0,timer,paused=reduced.matches,hover=false;
- function render(){
-   const e=featured[index],img=el('img'),copy=el('span','lm-deck-caption');
-   img.fetchPriority='high';
-   img.onerror=()=>{img.onerror=null;img.src=site.art(e.category)};
-   img.src=photo(e);img.alt='';copy.append(el('small','',[date(e),e.location,...eventAudienceLabels(e)].filter(Boolean).join(' · ')),el('strong','',e.title));
-   poster.href=eventURL(e);poster.replaceChildren(img,copy);label.textContent=(index+1)+' / '+featured.length;
+ const posters=featured.map(e=>({
+   src:photo(e), href:eventURL(e), title:e.title, category:e.category,
+   topic:eventCategoryNames(e)||e.type||'Event',
+   meta:[date(e),e.location,...eventAudienceLabels(e)].filter(Boolean).join(' · ')
+ }));
+ // When there is only one listing, let its gallery fill the side positions.
+ if(featured.length===1){
+   const [cover,...gallery]=eventPosters(featured[0]);
+   posters[0].src=cover.src;
+   for(const item of gallery)posters.push({...item,href:posters[0].href,meta:featured[0].title});
  }
- function move(by){index=(index+by+featured.length)%featured.length;render();schedule()}
- function schedule(){clearTimeout(timer);if(featured.length>1&&!paused&&!hover&&!document.hidden&&!stage.contains(document.activeElement))timer=setTimeout(()=>move(1),6500)}
- poster.className='lm-deck-poster';stage.append(poster);
- if(featured.length>1){
-   const prev=buttons('←',()=>move(-1));prev.setAttribute('aria-label','Previous event');controls.append(label);
-   const next=buttons('→',()=>move(1));next.setAttribute('aria-label','Next event');
-   const toggle=buttons(paused?'Play':'Pause',()=>{paused=!paused;toggle.textContent=paused?'Play':'Pause';schedule()});
-   reduced.addEventListener('change',()=>{paused=reduced.matches;toggle.textContent=paused?'Play':'Pause';schedule()});
-   stage.append(controls);stage.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;schedule()}};stage.onpointerleave=()=>{hover=false;schedule()};
-   stage.onfocusin=()=>clearTimeout(timer);stage.onfocusout=()=>setTimeout(schedule,0);
-   document.addEventListener('visibilitychange',schedule);
- }
- image.replaceWith(stage);render();schedule();
+ image.replaceWith(posterStage(posters,{label:'Event posters',autoplay:true}));
 })();

@@ -23,7 +23,7 @@
   document.querySelector('meta[name="description"]').content = event.description || event.title;
   const categories = site.eventCategories(event);
   const hero = node('header');
-  hero.className = 'profile-hero hero';
+  hero.className = 'profile-hero';
   const intro = node('div');
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Colombo'});
   intro.append(node('small', [!event.date ? 'Upcoming event' : (event.endDate || event.date) < today ? 'Event archive' : 'Event listing', event.type].filter(Boolean).join(' · ')), node('h1', event.title));
@@ -32,13 +32,27 @@
   for (const c of categories) categoryNav.append(link(c.title, encodeURIComponent(c.id)+'.html?tab=events'));
   intro.append(categoryNav);
   hero.append(intro);
-  const image = node('img');
-  const category = categories[0];
-  const builtIn = ['science','arts','technology','entertainment','community','media'];
-  image.src = event.image && !event.image.startsWith('data:') ? event.image : category?.image || (builtIn.includes(category?.id) ? '../assets/images/scene-'+category.id+'.webp' : site.art(category?.id));
-  image.alt = '';
-  image.onerror = () => {image.onerror=null;image.src=site.art(category?.id)};
-  hero.append(image);
+  const web = value => /^https?:\/\/[^\s]+$/i.test(value || '');
+  const media=eventPosters(event);
+  const dialog=node('dialog');
+  dialog.className='lc-viewer';
+  dialog.setAttribute('aria-label','Full event image');
+  const close=node('button','Close ×'), large=node('img');
+  dialog.append(close,large);
+  document.body.append(dialog);
+  close.onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  large.onerror=()=>{large.onerror=null;large.src=site.art(event.category)};
+  hero.append(posterStage(media,{label:'Event images',onOpen(item){
+    large.alt=item.title;large.src=item.src;dialog.showModal();
+  }}));
+  const when=event.date?new Date(event.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Date to be announced';
+  intro.append(node('p',[when,event.time,event.location].filter(Boolean).join(' · ')));
+  const labels=eventAudienceLabels(event);
+  if(labels.length)intro.append(node('p',labels.join(' · ')));
+  const action=(!event.date||(event.endDate||event.date)>=today)&&web(event.registrationUrl)
+    ?link('Register ↗',event.registrationUrl):link('Event details ↓','#overview');
+  action.className='lc-cta';intro.append(action);
   const jump = node('nav');
   jump.className='profile-nav';
   jump.setAttribute('aria-label','On this page');
@@ -63,7 +77,6 @@
     facts.append(pair);
   }
   overview.append(facts);
-  const web = value => /^https?:\/\/[^\s]+$/i.test(value || '');
   if (web(event.link)) overview.append(link('Organizer’s event page ↗',event.link));
   if ((!event.date || (event.endDate || event.date) >= today) && web(event.registrationUrl)) overview.append(link('Register with the organizer ↗',event.registrationUrl));
   function lines(text) { return (text || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean) }
