@@ -1,3 +1,4 @@
+import './assets/js/event-blocks.js';
 import {audienceFields, validateAudience} from './lib/audience.mjs';
 import {addExplore} from './lib/explore-26.mjs';
 import http from 'node:http';
@@ -40,7 +41,7 @@ if(!process.env.ADMIN_PASSWORD)console.log('Administrator password for this run:
 const sessions=new Map(),failures=new Map();
 const groups=Object.keys(seed);
 const fixed=new Set(['categories','pages','footers','calendarSettings']);
-const optional={footers:['image'],categories:['image','position'],events:['endDate',...Object.keys(audienceFields),'eligibility','documents','editions','sponsorship','results','registrationUrl','contact','lineup','programme','admission','entryNotes','directions','mapUrl','secondaryCategory','featured','gallery'],news:['featured','image'],orgs:['image','verified','phone','location','link'],competitions:['rulesUrl','officialUrl'],talent:['phone','instagram','facebook','image'],aspire:['phone','instagram','facebook']};
+const optional={footers:['image'],categories:['image','position'],events:['endDate',...Object.keys(audienceFields),'eligibility','documents','editions','sponsorship','results','registrationUrl','contact','lineup','programme','admission','entryNotes','directions','mapUrl','secondaryCategory','featured','gallery','dateNote','registrationLabel','dateLabel','venueLabel','audienceLabel','hideHeroImages','hideEventDate','hideEventVenue','hideEventAudience','hideRegistration','eventBlocks'],news:['featured','image'],orgs:['image','verified','phone','location','link'],competitions:['rulesUrl','officialUrl'],talent:['phone','instagram','facebook','image'],aspire:['phone','instagram','facebook']};
 const recordFields={
  "events": [
   "title",
@@ -133,7 +134,8 @@ function clean(group,input,existing){
  for(const key of valid){
   if(key==='id')continue;
   let val=input[key]??existing?.[key]??'';
-  if(['sample','featured','verified'].includes(key)){record[key]=val===true;continue}
+  if(key==='eventBlocks'){if(val!=='')record[key]=globalThis.LCEventBlocks.validate(val,fail);continue}
+  if(['sample','featured','verified','hideHeroImages','hideEventDate','hideEventVenue','hideEventAudience','hideRegistration'].includes(key)){record[key]=val===true;continue}
   if(['partners','events','position'].includes(key)){val=Number(val);if(!Number.isFinite(val)||val<0||(key==='position'&&val>100))fail(400,'Invalid number: '+key)}
   else if(['gallery','benefits','packages'].includes(key)){
    val=val||[];if(!Array.isArray(val)||val.length>100)fail(400,'Invalid list: '+key);
@@ -153,9 +155,10 @@ function clean(group,input,existing){
  }
  if(group==='events')validateAudience(record,fail);
  if(!(record.name||record.title))fail(400,'A title or name is required.');
- if((group==='news'||(group==='events'&&(record.date||record.endDate||existing?.date!=='')))&&!/^\d{4}-\d\d-\d\d$/.test(record.date))fail(400,'Please enter a date.');
+ const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
+ if((group==='news'||(group==='events'&&(record.date||record.endDate)))&&!validDate(record.date))fail(400,'Please enter a valid date.');
  if(['events','news','orgs','competitions'].includes(group)&&!state.content.categories.some(c=>c.id===(group==='events'?record.category:record.cat)))fail(400,'Choose a category.');
- if(group==='events' && record.endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(record.endDate) || record.endDate<record.date))fail(400,'End date must be on or after the start date.');
+ if(group==='events' && record.endDate && (!validDate(record.endDate) || record.endDate<record.date))fail(400,'End date must be on or after the start date.');
  if(group==='events'&&record.secondaryCategory){
   if(record.secondaryCategory===record.category)fail(400,'Choose two different categories.');
   if(!state.content.categories.some(c=>c.id===record.secondaryCategory))fail(400,'Choose an existing second category.');

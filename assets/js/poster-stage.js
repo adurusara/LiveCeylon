@@ -1,4 +1,4 @@
-function eventPosters(event, {galleryOnly=false}={}){
+function eventPosters(event, {galleryOnly=false,fallback=true}={}){
   const site=window.SHRI;
   const categories=site.eventCategories(event);
   const web = value => /^https?:\/\/[^\s]+$/i.test(value || '');
@@ -16,7 +16,7 @@ function eventPosters(event, {galleryOnly=false}={}){
     if(web(url)||/^\/assets\/images\/[\w-]+\.(jpg|webp)$/.test(url)||/^\/media\/[a-f0-9-]+\.jpg$/.test(url||''))
       addPoster(url,item.caption||event.title,'Gallery');
   }
-  if(!galleryOnly&&!media.length)addPoster(category?.image||site.art(event.category),event.title,category?.title||'Event');
+  if(fallback&&!galleryOnly&&!media.length)addPoster(category?.image||site.art(event.category),event.title,category?.title||'Event');
   return media;
 }
 
