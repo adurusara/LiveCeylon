@@ -13,27 +13,34 @@
 @media(max-width:720px){.site-header .brand .brand-tag{display:none}.memory-nav{gap:10px}.memory-nav .wordmark{gap:6px}.memory-nav .wordmark small{font-size:8px}.edition-bar .edition-network .lc-logo{width:clamp(90px,30vw,125px)}}
 @media(max-width:380px){.memory-nav .wordmark{flex-wrap:wrap;gap:2px}.memory-nav .nav-link{flex-shrink:0}.edition-bar .edition-network .lc-logo{width:90px}}
 
-/* Transparent logo on a dark surface; never reduce legibility by fading it. */
-.edition-header .lc-logo,.network-footer-surface .lc-logo{filter:brightness(0) invert(1) drop-shadow(0 1px 1px #071923) drop-shadow(0 0 2px #071923);opacity:1;}
-.lc-logo[data-logo-mode="original"]{filter:none!important;}
-.lc-logo[data-logo-mode="light"]{filter:brightness(0) invert(1)!important;}
-.lc-logo[data-logo-mode="dark"]{filter:brightness(0)!important;}
-.lc-logo[data-logo-mode="plate"]{filter:none!important;background:#fff!important;border-radius:6px;padding:4px 8px;}
-.about-services{margin-top:clamp(32px,6vw,80px);border-top:1px solid currentColor;padding-top:32px;scroll-margin-top:110px;}
+/* The approved transparent white artwork is the canonical mark for both
+   built-in URLs. Keep legacy URLs working and never render the old colour
+   extraction or its edge shadows. Custom uploaded logos retain editor modes. */
+.edition-header .lc-logo,.network-footer-surface .lc-logo{filter:brightness(0) invert(1);opacity:1}
+.lc-logo[data-logo-mode="original"]{filter:none!important}
+.lc-logo[data-logo-mode="light"]{filter:brightness(0) invert(1)!important}
+.lc-logo[data-logo-mode="dark"]{filter:brightness(0)!important}
+.lc-logo[data-logo-mode="plate"]{filter:none!important;background:#fff!important;border-radius:6px;padding:4px 8px}
+.about-services{margin-top:clamp(32px,6vw,80px);border-top:1px solid currentColor;padding-top:32px;scroll-margin-top:110px}
 
-/* Keep the original green wordmark on light navigation surfaces. */
-.site-header .lc-logo:not([data-logo-mode]),.memory-nav .lc-logo:not([data-logo-mode]){filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);}
-/* Homepage dark-blue hero: use the approved white artwork with a transparent play arrow.
-   Explicit visual-editor modes still override this automatic default. */
-#discover .discover-brand-kicker .lc-logo:not([data-logo-mode]){filter:brightness(0) invert(1);opacity:1;}
-
-/* Built-in white artwork already has the approved play-arrow cutout; avoid filters/shadows
-   that reduce its clarity. Retain all existing modes for custom uploaded logos. */
-.lc-logo[src$="/liveceylon-logo-dark-surface.webp"]:not([data-logo-mode]){filter:none!important;}
-.lc-logo[src$="/liveceylon-logo-dark-surface.webp"][data-logo-mode="light"]{filter:none!important;}
-.lc-logo[src$="/liveceylon-logo.webp"][data-logo-mode="light"]{content:url('../images/liveceylon-logo-dark-surface.webp');filter:none!important;}
-.lc-logo[src$="/liveceylon-logo-dark-surface.webp"][data-logo-mode="original"],
-.lc-logo[src$="/liveceylon-logo-dark-surface.webp"][data-logo-mode="plate"]{content:url('../images/liveceylon-logo.webp');}
+/* Avoid a white logo on the light network navigation and Memory header.
+   The same clean alpha mask is tinted forest green; dark category surfaces
+   use the unfiltered white artwork, including the transparent play cutout. */
+:root{--lc-logo-dark-ink:brightness(0) saturate(100%) invert(20%) sepia(35%) saturate(1385%) hue-rotate(115deg) brightness(88%) contrast(98%)}
+.lc-logo:is([src$="/liveceylon-logo.webp"],[src$="/liveceylon-logo-dark-surface.webp"]){
+  content:url('../images/liveceylon-logo-dark-surface.webp');
+  filter:none;
+  opacity:1;
+}
+body[data-theme="network"] .site-header .lc-logo:is([src$="/liveceylon-logo.webp"],[src$="/liveceylon-logo-dark-surface.webp"]):not([data-logo-mode]),
+.memory-nav .lc-logo:is([src$="/liveceylon-logo.webp"],[src$="/liveceylon-logo-dark-surface.webp"]):not([data-logo-mode]){
+  filter:var(--lc-logo-dark-ink);
+}
+/* Site editor choices remain available without reintroducing the dirty asset. */
+.lc-logo:is([src$="/liveceylon-logo.webp"],[src$="/liveceylon-logo-dark-surface.webp"]):is([data-logo-mode="original"],[data-logo-mode="plate"]){
+  filter:var(--lc-logo-dark-ink)!important;
+}
+.lc-logo:is([src$="/liveceylon-logo.webp"],[src$="/liveceylon-logo-dark-surface.webp"])[data-logo-mode="light"]{filter:none!important}
 
 /* Discover audience controls */
 #eventAudience{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 18px;color:inherit;font:600 13px/1.4 system-ui}

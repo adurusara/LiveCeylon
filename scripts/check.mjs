@@ -20,6 +20,10 @@ for(const name of ['liveceylon-logo.webp','liveceylon-logo-dark-surface.webp']){
  assert.equal(bytes.toString('ascii',12,16),'VP8L');
  assert.ok(bytes[24]&0x10,`${name} must contain alpha transparency`);
 }
+// Both historical built-in logo paths must resolve to the same clean alpha artwork.
+assert.deepEqual(fs.readFileSync(path.join(root,'assets/images/liveceylon-logo.webp')),
+ fs.readFileSync(path.join(root,'assets/images/liveceylon-logo-dark-surface.webp')),
+ 'The old coloured extraction must not be served by the legacy logo URL');
 const groups=['events','news','orgs','sponsors','talent','aspire','competitions'];
 const launch=JSON.parse(fs.readFileSync('data/initial-published.json','utf8')).content;
 const source=fs.readFileSync('assets/js/data.js','utf8');
